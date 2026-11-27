@@ -139,13 +139,13 @@
       rimPower = 1.85;
       sat = 1.09;
     } else if (kind === "lens") {
-      // Authentic Liquid Glass bubble: clean center, gentle refraction strictly along edges!
-      scale = isLifted ? 17 : 10;
-      blur = isLifted ? 0.45 : 1.1;
-      bezel = isLifted ? 9.5 : 7;
-      dome = isLifted ? 0.02 : 0;
-      rimPower = 2.1;
-      sat = 1.10;
+      // Crystal bubble over nav text: pure clean center, subtle refraction strictly along its inner rim!
+      scale = isLifted ? 15 : 10;
+      blur = isLifted ? 0.25 : 1.0;
+      bezel = isLifted ? Math.min(h * 0.26, 9) : 7;
+      dome = 0;
+      rimPower = 2.0;
+      sat = 1.08;
     } else if (kind === "button") {
       scale = isLifted ? 26 : 19;
       blur = isLifted ? 0.55 : 1.35;
