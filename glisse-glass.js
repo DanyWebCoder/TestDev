@@ -56,7 +56,7 @@
         let dx = 0;
         let dy = 0;
 
-        if (depth > 0.35) {
+        if (depth >= 0) {
           let nx = 0;
           let ny = 0;
           if (ax > 0 && ay > 0) {
@@ -75,9 +75,8 @@
           const cx = px / (cw / 2);
           const cy = py / (ch / 2);
 
-          const edgeFade = Math.min(1, depth / 1.1);
-          dx = (-nx * rimMag - cx * dome) * edgeFade;
-          dy = (-ny * rimMag - cy * dome) * edgeFade;
+          dx = -nx * rimMag - cx * dome;
+          dy = -ny * rimMag - cy * dome;
 
           const magLen = Math.hypot(dx, dy);
           if (magLen > 1) {
@@ -120,48 +119,48 @@
 
     const radius = parseFloat(el.dataset.lgRadius || "24");
 
-    let scale = 34;
-    let blur = 1.4;
-    let bezel = 16;
-    let dome = 0.08;
-    let rimPower = 1.7;
-    let sat = 1.10;
+    let scale = 16;
+    let blur = 1.2;
+    let bezel = 14;
+    let dome = 0.03;
+    let rimPower = 1.55;
+    let sat = 1.08;
 
     if (kind === "logo") {
-      scale = isLifted ? 42 : 34;
+      scale = isLifted ? 19 : 15;
       blur = 0.35;
-      bezel = Math.min(h * 0.46, 17);
-      dome = isLifted ? 0.14 : 0.08;
-      rimPower = 1.6;
-      sat = 1.10;
+      bezel = Math.min(h * 0.42, 14);
+      dome = isLifted ? 0.06 : 0.03;
+      rimPower = 1.55;
+      sat = 1.08;
     } else if (kind === "bar") {
-      scale = 28;
-      blur = 0.55;
-      bezel = Math.min(h * 0.42, 15);
-      dome = 0.05;
-      rimPower = 1.75;
-      sat = 1.09;
+      scale = 13;
+      blur = 0.5;
+      bezel = Math.min(h * 0.38, 13);
+      dome = 0.02;
+      rimPower = 1.55;
+      sat = 1.07;
     } else if (kind === "lens") {
-      scale = 18;
-      blur = 0.2;
-      bezel = Math.min(h * 0.48, 9);
-      dome = 0.04;
-      rimPower = 1.45;
-      sat = 1.08;
+      scale = 10;
+      blur = 0.15;
+      bezel = Math.min(h * 0.28, 10);
+      dome = 0;
+      rimPower = 1.6;
+      sat = 1.06;
     } else if (kind === "button") {
-      scale = isLifted ? 42 : 30;
-      blur = isLifted ? 0.35 : 0.9;
-      bezel = Math.min(h * 0.44, 16);
-      dome = isLifted ? 0.14 : 0.06;
-      rimPower = 1.7;
-      sat = 1.10;
-    } else if (kind === "card") {
-      scale = 42;
-      blur = 1.8;
-      bezel = 22;
-      dome = 0.04;
-      rimPower = 1.7;
+      scale = isLifted ? 18 : 13;
+      blur = isLifted ? 0.3 : 0.8;
+      bezel = Math.min(h * 0.40, 13);
+      dome = isLifted ? 0.06 : 0.02;
+      rimPower = 1.55;
       sat = 1.08;
+    } else if (kind === "card") {
+      scale = 20;
+      blur = 1.6;
+      bezel = 18;
+      dome = 0.02;
+      rimPower = 1.55;
+      sat = 1.06;
     }
 
     const qw = Math.round(w / 4) * 4;
