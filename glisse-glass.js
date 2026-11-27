@@ -452,6 +452,7 @@
         return { el: it, left, width, right: left + width, center: left + width / 2 };
       });
 
+      const initialActive = items.find((it) => it.classList.contains("active")) || items[0];
       const pointerId = e.pointerId;
       activePointerId = pointerId;
       const startX = e.clientX;
@@ -459,8 +460,15 @@
       let lifted = false;
       let moved = false;
       let finished = false;
-      let currentBest = null;
+      let currentTarget = metrics.find((m) => m.el === initialActive) || metrics[0];
       let captured = false;
+
+      let curLeft = pillEl.offsetLeft;
+      let curWidth = pillEl.offsetWidth || currentTarget.width;
+      let targetLeft = curLeft;
+      let targetWidth = curWidth;
+      let rafId = 0;
+      let lastTick = performance.now();
 
       function getHoveredMetric(localX) {
         for (const m of metrics) {
@@ -478,34 +486,54 @@
         return best;
       }
 
-      function positionPillAt(clientX) {
+      function updateTargetAt(clientX) {
         const localX = clientX - cRect.left;
-        const target = getHoveredMetric(localX);
-        currentBest = target.el;
-
-        const targetW = target.width;
-        pillEl.style.width = `${targetW.toFixed(1)}px`;
+        currentTarget = getHoveredMetric(localX);
+        targetWidth = currentTarget.width;
 
         const pad = 5;
-        const left = Math.max(
+        targetLeft = Math.max(
           pad,
-          Math.min(cRect.width - targetW - pad, localX - targetW / 2)
+          Math.min(cRect.width - targetWidth - pad, localX - targetWidth / 2)
         );
-        pillEl.style.left = `${left.toFixed(1)}px`;
 
-        items.forEach((it) => it.classList.toggle("active", it === currentBest));
+        items.forEach((it) => it.classList.toggle("active", it === currentTarget.el));
+      }
+
+      function tick(now) {
+        if (!lifted || finished) return;
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000));
+        lastTick = now;
+
+        const kPos = 1 - Math.exp(-16 * dt);
+        const kSize = 1 - Math.exp(-12 * dt);
+
+        curLeft += (targetLeft - curLeft) * kPos;
+        curWidth += (targetWidth - curWidth) * kSize;
+
+        pillEl.style.left = `${curLeft.toFixed(2)}px`;
+        pillEl.style.width = `${curWidth.toFixed(2)}px`;
         updateFilter(pillEl);
+
+        rafId = requestAnimationFrame(tick);
       }
 
       function enterLift(clientX) {
         if (lifted || finished) return;
         lifted = true;
+        curLeft = pillEl.offsetLeft;
+        curWidth = pillEl.offsetWidth || currentTarget.width;
+        lastTick = performance.now();
+
         container.classList.add("is-pill-lifted");
         try {
           container.setPointerCapture(pointerId);
           captured = true;
         } catch (_) {}
-        positionPillAt(clientX);
+
+        updateTargetAt(clientX);
+        updateFilter(pillEl);
+        rafId = requestAnimationFrame(tick);
       }
 
       const holdTimer = setTimeout(() => enterLift(lastClientX), 110);
@@ -528,7 +556,7 @@
         if (lifted) {
           if (ev.cancelable) ev.preventDefault();
           if (dx > 4) moved = true;
-          positionPillAt(ev.clientX);
+          updateTargetAt(ev.clientX);
         }
       }
 
@@ -538,22 +566,29 @@
         finished = true;
         activePointerId = null;
         clearTimeout(holdTimer);
+        if (rafId) cancelAnimationFrame(rafId);
 
         if (captured) {
           try {
             container.releasePointerCapture(pointerId);
           } catch (_) {}
         }
+
         if (lifted) {
           container.classList.remove("is-pill-lifted");
           updateFilter(pillEl);
-          if (moved || lifted) {
-            suppressClickUntil = performance.now() + 200;
-            if (currentBest && typeof onPick === "function") {
-              onPick(currentBest);
+          suppressClickUntil = performance.now() + 200;
+
+          if (moved || currentTarget.el !== initialActive) {
+            if (typeof onPick === "function") {
+              onPick(currentTarget.el);
             }
+          } else {
+            pillEl.style.left = `${currentTarget.left}px`;
+            pillEl.style.width = `${currentTarget.width}px`;
           }
         }
+
         window.removeEventListener("touchmove", onTouchMove, { passive: false });
         window.removeEventListener("pointermove", onMove, { passive: false });
         window.removeEventListener("pointerup", onUp);
