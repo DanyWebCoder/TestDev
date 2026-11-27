@@ -33,7 +33,6 @@
             position: relative;
         }
 
-        /* Subtle dark ambient light & crisp stars for card refraction */
         .bg-ambient {
             position: fixed;
             inset: 0;
@@ -71,7 +70,6 @@
             align-items: center;
         }
 
-        /* Logo as stretchable Liquid Glass button */
         .logo {
             font-size: 1.12rem;
             font-weight: 600;
@@ -88,7 +86,7 @@
         }
 
         .logo:hover {
-            background: rgba(25, 42, 82, 0.36);
+            background: rgba(25, 42, 82, 0.45);
         }
 
         .logo-blue {
@@ -118,7 +116,6 @@
             50% { filter: drop-shadow(0 0 14px rgba(255, 200, 0, 1)); }
         }
 
-        /* Nav wrapper has NO backdrop-filter so child lens bubble refracts nav links cleanly! */
         nav {
             position: relative;
             display: flex;
@@ -128,6 +125,7 @@
             border-radius: 999px;
             max-width: 95%;
             touch-action: none;
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42), 0 0 18px rgba(59, 130, 246, 0.10);
         }
 
         nav a {
@@ -246,7 +244,6 @@
             text-align: center;
         }
 
-        /* Outer frame without backdrop-filter so cards inside refract cleanly! */
         .publications-container, .contact-container {
             background: rgba(8, 14, 28, 0.24);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -264,7 +261,6 @@
             box-shadow: 0 18px 50px rgba(255, 140, 0, 0.08);
         }
 
-        /* Segmented Tabs (Обычные / Плюс) */
         .pubs-tabs-wrap {
             display: none;
             justify-content: center;
@@ -281,6 +277,7 @@
             padding: 5px;
             border-radius: 999px;
             touch-action: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
         }
 
         .pubs-tab {
@@ -402,7 +399,7 @@
         }
 
         .show-more-btn:hover {
-            background: rgba(30, 52, 98, 0.44);
+            background: rgba(30, 52, 98, 0.48);
             color: #ffffff;
         }
 
@@ -492,7 +489,6 @@
         html.hover-off .footer-left a:hover { opacity: 1; }
         html.hover-off .footer-sub-btn:hover { background: rgba(34, 22, 10, 0.45); color: #ffd180; }
 
-        /* Modals — NO backdrop-filter on overlay/modal wrapper so inner buttons & close refract cleanly! */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -521,18 +517,18 @@
 
         .modal {
             border-radius: 26px;
-            padding: 30px;
+            padding: 24px 26px;
             max-width: 520px;
             width: 100%;
             max-height: 90vh;
-            overflow: hidden;
+            overflow: visible;
             position: relative;
             display: flex;
             flex-direction: column;
         }
 
         .lg-modal-bg {
-            background: rgba(10, 16, 32, 0.74);
+            background: rgba(10, 16, 32, 0.78);
         }
 
         .modal.plus-theme .lg-modal-bg {
@@ -544,18 +540,28 @@
             position: relative;
             z-index: 4;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
             flex: 1 1 auto;
             min-height: 0;
+            padding: 6px 18px 20px;
+            margin: -6px -18px -20px;
+        }
+
+        .modal-scroll::-webkit-scrollbar {
+            display: none;
         }
 
         .modal-close {
             position: absolute !important;
-            top: 15px;
-            right: 15px;
+            top: 14px;
+            right: 14px;
             width: 36px;
             height: 36px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.10);
+            background: rgba(255, 255, 255, 0.12);
             border: none;
             color: var(--text-primary);
             font-size: 1.1rem;
@@ -566,19 +572,19 @@
             z-index: 20 !important;
         }
 
-        .modal-close:hover { background: rgba(255, 255, 255, 0.20); }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.22); }
 
-        .modal-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; padding-right: 40px; }
+        .modal-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 16px; padding-right: 40px; }
 
         .sub-status {
             display: flex;
             align-items: center;
             gap: 14px;
-            padding: 16px;
+            padding: 14px;
             background: rgba(59, 130, 246, 0.08);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .sub-status.active {
@@ -586,97 +592,97 @@
             border-color: rgba(255, 140, 0, 0.32);
         }
 
-        .sub-status-icon { font-size: 2rem; flex-shrink: 0; }
+        .sub-status-icon { font-size: 1.85rem; flex-shrink: 0; }
         .sub-status-text { flex-grow: 1; }
-        .sub-status-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-        .sub-status-desc { color: var(--text-secondary); font-size: 0.85rem; }
+        .sub-status-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 3px; }
+        .sub-status-desc { color: var(--text-secondary); font-size: 0.84rem; }
 
-        .sub-tutorial { margin-bottom: 16px; }
+        .sub-tutorial { margin-bottom: 14px; }
 
         .sub-step {
             display: flex;
-            gap: 14px;
-            padding: 14px;
+            gap: 12px;
+            padding: 12px;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: 14px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             align-items: flex-start;
         }
 
         .sub-step-num {
             flex-shrink: 0;
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             background: linear-gradient(135deg, #ffffff, #ffcc00, #ff8c00);
             color: var(--dark-bg);
             font-weight: 800;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .sub-step-text { flex-grow: 1; color: var(--text-secondary); font-size: 0.92rem; line-height: 1.5; }
+        .sub-step-text { flex-grow: 1; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.45; }
         .sub-step-text b { color: var(--text-primary); }
 
         .sub-step-btn {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            margin-top: 10px;
+            margin-top: 8px;
             padding: 8px 16px;
-            background: rgba(25, 45, 88, 0.45);
+            background: rgba(25, 45, 88, 0.50);
             color: #93c5fd;
             border-radius: 999px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 600;
             text-decoration: none;
             cursor: grab;
         }
 
         .sub-warning {
-            padding: 12px 14px;
+            padding: 11px 13px;
             background: rgba(244, 67, 54, 0.08);
             border: 1px solid rgba(244, 67, 54, 0.22);
             border-radius: 14px;
             color: #ff8a75;
-            font-size: 0.82rem;
-            line-height: 1.5;
-            margin-top: 12px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            margin-top: 10px;
             display: flex;
             gap: 10px;
             align-items: flex-start;
         }
 
-        .sub-warning-icon { flex-shrink: 0; font-size: 1.1rem; }
-        .sub-benefits { margin-top: 16px; }
-        .sub-benefits-title { font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
+        .sub-warning-icon { flex-shrink: 0; font-size: 1.05rem; }
+        .sub-benefits { margin-top: 12px; }
+        .sub-benefits-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 8px; }
 
         .sub-benefit {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 10px 12px;
+            padding: 9px 12px;
             background: rgba(255, 140, 0, 0.06);
             border: 1px solid rgba(255, 140, 0, 0.14);
             border-radius: 12px;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
+            margin-bottom: 7px;
+            font-size: 0.88rem;
         }
 
-        .sub-benefit-icon { font-size: 1.2rem; }
+        .sub-benefit-icon { font-size: 1.15rem; }
 
         .gold-btn {
             width: 100%;
-            padding: 14px;
+            padding: 13px;
             background: linear-gradient(135deg, rgba(255, 240, 190, 0.85) 0%, rgba(255, 204, 0, 0.82) 40%, rgba(255, 140, 0, 0.85) 100%);
             border: none;
             border-radius: 999px;
             color: var(--dark-bg);
             font-weight: 800;
-            font-size: 1rem;
+            font-size: 0.96rem;
             cursor: grab;
             box-shadow: 0 8px 24px rgba(255, 140, 0, 0.24);
             display: flex;
@@ -688,25 +694,25 @@
         .ghost-btn {
             width: 100%;
             padding: 12px;
-            background: rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.09);
             border: none;
             border-radius: 999px;
             color: var(--text-primary);
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             cursor: grab;
-            margin-top: 10px;
+            margin-top: 12px;
         }
 
-        .gift-giver { text-align: center; padding: 20px 10px; }
-        .gift-icon { font-size: 4rem; margin-bottom: 16px; animation: giftFloat 2s ease-in-out infinite; }
+        .gift-giver { text-align: center; padding: 16px 8px; }
+        .gift-icon { font-size: 3.8rem; margin-bottom: 14px; animation: giftFloat 2s ease-in-out infinite; }
         @keyframes giftFloat {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-8px); }
         }
 
         .gift-title {
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             font-weight: 700;
             margin-bottom: 10px;
             background: linear-gradient(135deg, #ffffff, #ffcc00, #ff8c00);
@@ -715,7 +721,7 @@
             -webkit-text-fill-color: transparent;
         }
 
-        .gift-text { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px; }
+        .gift-text { color: var(--text-secondary); font-size: 0.94rem; line-height: 1.55; margin-bottom: 22px; }
 
         .loader {
             width: 24px;
@@ -730,16 +736,16 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         .success-check {
-            width: 70px;
-            height: 70px;
-            margin: 0 auto 20px;
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 18px;
             border-radius: 50%;
             background: linear-gradient(135deg, #ffffff, #ffcc00, #ff8c00);
             color: var(--dark-bg);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.5rem;
+            font-size: 2.3rem;
             animation: successPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
             box-shadow: 0 0 30px rgba(255, 140, 0, 0.4);
         }
@@ -750,29 +756,29 @@
             100% { transform: scale(1) rotate(0); }
         }
 
-        .success-title { text-align: center; font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
-        .success-text { text-align: center; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px; }
+        .success-title { text-align: center; font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; }
+        .success-text { text-align: center; color: var(--text-secondary); font-size: 0.94rem; line-height: 1.55; margin-bottom: 18px; }
 
         .active-sub-info {
-            padding: 16px;
+            padding: 14px;
             background: linear-gradient(135deg, rgba(255, 204, 0, 0.08), rgba(255, 140, 0, 0.08));
             border: 1px solid rgba(255, 140, 0, 0.28);
             border-radius: 16px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             text-align: center;
         }
 
         .active-sub-info .sub-info-title {
             font-weight: 700;
-            font-size: 1rem;
-            margin-bottom: 6px;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
             background: linear-gradient(135deg, #ffffff, #ffcc00, #ff8c00);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .active-sub-info .sub-info-date { color: var(--text-secondary); font-size: 0.9rem; }
+        .active-sub-info .sub-info-date { color: var(--text-secondary); font-size: 0.88rem; }
 
         @media (max-width: 768px) {
             header {
@@ -929,13 +935,32 @@
 
         function bindModalPullables() {
             GlisseGlass.refresh(document.getElementById('modalOverlay'));
-            document.querySelectorAll('#modalContent .gold-btn, #modalContent .ghost-btn, #modalContent .sub-step-btn').forEach((btn) => {
+            document.querySelectorAll('#modalContent .gold-btn, #modalContent .ghost-btn').forEach((btn) => {
                 btn.classList.add('lg-surface');
                 if (!btn.dataset.lg) {
                     btn.dataset.lg = 'button';
                     btn.dataset.lgRadius = '999';
                 }
-                GlisseGlass.attachPullable(btn, { holdDelay: 100 });
+                GlisseGlass.attachPullable(btn, {
+                    holdDelay: 100,
+                    maxAnchorShift: 5,
+                    maxStretchX: 0.045,
+                    maxStretchY: 0.14,
+                    baseScale: 1.02
+                });
+            });
+            document.querySelectorAll('#modalContent .sub-step-btn').forEach((btn) => {
+                btn.classList.add('lg-surface');
+                if (!btn.dataset.lg) {
+                    btn.dataset.lg = 'button';
+                    btn.dataset.lgRadius = '999';
+                }
+                GlisseGlass.attachPullable(btn, {
+                    holdDelay: 100,
+                    maxAnchorShift: 6,
+                    maxStretchX: 0.11,
+                    maxStretchY: 0.14
+                });
             });
             GlisseGlass.refresh(document.getElementById('modalOverlay'));
         }
@@ -1031,8 +1056,8 @@
                 <div class="success-check">✓</div>
                 <div class="success-title">Подписка активирована!</div>
                 <div class="success-text">Она продлится до <b>${formatDateRu(expiryDate)}</b>.</div>
-                <div style="margin-bottom: 20px;">
-                    <div class="sub-benefits-title" style="text-align:center; margin-bottom: 12px;">Что вам доступно:</div>
+                <div style="margin-bottom: 16px;">
+                    <div class="sub-benefits-title" style="text-align:center; margin-bottom: 10px;">Что вам доступно:</div>
                     <div class="sub-benefit"><span class="sub-benefit-icon">✨</span><span>Значок <b>+</b> рядом с логотипом dany.run.place</span></div>
                     <div class="sub-benefit"><span class="sub-benefit-icon">📖</span><span>Публикации только для плюс-пользователей</span></div>
                     <div class="sub-benefit"><span class="sub-benefit-icon">🧪</span><span>Ранний доступ к бета-функциям</span></div>
@@ -1202,7 +1227,7 @@
                         <span class="sub-warning-icon">⚠️</span>
                         <span>Звёзды не возвращаются, если вы специально сбросили кэш браузера или вам просто не понравилось.</span>
                     </div>
-                    <button class="gold-btn" onclick="goToPublicationsFromModal()" style="margin-top: 16px;">Перейти к публикациям</button>
+                    <button class="gold-btn" onclick="goToPublicationsFromModal()" style="margin-top: 14px;">Перейти к публикациям</button>
                     <button class="ghost-btn" onclick="closeModal()">Закрыть</button>
                 `;
             } else {
@@ -1215,7 +1240,7 @@
                             <div class="sub-status-desc">Оформите её, чтобы получить доступ к эксклюзивному контенту</div>
                         </div>
                     </div>
-                    <div class="sub-benefits" style="margin-bottom: 20px;">
+                    <div class="sub-benefits" style="margin-bottom: 14px;">
                         <div class="sub-benefits-title">Что даст подписка:</div>
                         <div class="sub-benefit"><span class="sub-benefit-icon">✨</span><span>Значок <b>+</b> рядом с логотипом dany.run.place</span></div>
                         <div class="sub-benefit"><span class="sub-benefit-icon">📖</span><span>Публикации только для плюс-пользователей</span></div>
