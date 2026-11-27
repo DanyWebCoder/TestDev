@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Glisse Glass — Standalone Liquid Glass Engine (Canvas 2D + SVG Filters)
+   Glisse Glass — Clean Optical Refraction & In-Place Elastic Stretch Engine
    ========================================================================== */
 (function (global) {
   const supportsBackdropSvg =
@@ -25,8 +25,7 @@
   }
 
   function buildDisplacementPng(w, h, radius, bezelWidth, dome) {
-    // Downscale huge cards slightly for instant 60fps generation, keeping pills 1:1
-    const maxDim = 280;
+    const maxDim = 240;
     const scaleFactor = Math.min(1, maxDim / Math.max(w, h));
     const cw = Math.max(4, Math.round(w * scaleFactor));
     const ch = Math.max(4, Math.round(h * scaleFactor));
@@ -41,7 +40,7 @@
     const r = Math.min(radius * scaleFactor, cw / 2, ch / 2);
     const hw = cw / 2 - r;
     const hh = ch / 2 - r;
-    const bezel = Math.min(bezelWidth * scaleFactor, Math.min(cw, ch) * 0.48);
+    const bezel = Math.min(bezelWidth * scaleFactor, Math.min(cw, ch) * 0.49);
 
     for (let y = 0; y < ch; y++) {
       const py = y + 0.5 - ch / 2;
@@ -59,7 +58,7 @@
         let dx = 0;
         let dy = 0;
 
-        if (depth > 0.4) {
+        if (depth > 0.35) {
           let nx = 0;
           let ny = 0;
           if (ax > 0 && ay > 0) {
@@ -72,16 +71,23 @@
             ny = Math.sign(py);
           }
 
+          // Smooth wide bezel refraction so text bends cleanly inside bars/logos
           const t = Math.max(0, Math.min(1, 1 - depth / Math.max(1, bezel)));
-          let mag = Math.pow(t, 2.0);
-          if (dome > 0) {
-            const distC = Math.min(1, Math.hypot(px / (cw / 2), py / (ch / 2)));
-            mag = Math.max(mag, dome * distC);
-          }
+          const rimMag = Math.pow(t, 1.35);
 
-          const edgeFade = Math.min(1, depth / 1.4);
-          dx = -nx * mag * edgeFade;
-          dy = -ny * mag * edgeFade;
+          // Gentle convex center magnification across whole pill
+          const cx = px / (cw / 2);
+          const cy = py / (ch / 2);
+
+          const edgeFade = Math.min(1, depth / 1.2);
+          dx = (-nx * rimMag - cx * dome) * edgeFade;
+          dy = (-ny * rimMag - cy * dome) * edgeFade;
+
+          const magLen = Math.hypot(dx, dy);
+          if (magLen > 1) {
+            dx /= magLen;
+            dy /= magLen;
+          }
         }
 
         const idx = (y * cw + x) * 4;
@@ -111,51 +117,43 @@
 
     const radius = parseFloat(el.dataset.lgRadius || "24");
 
-    let scale = 18;
-    let blur = 9;
-    let bezel = 14;
-    let dome = 0;
+    let scale = 24;
+    let blur = 2.0;
+    let bezel = 18;
+    let dome = 0.16;
+    let sat = 1.12;
 
-    if (kind === "button" || kind === "logo") {
-      if (isLifted) {
-        scale = 32;
-        blur = 0.6;
-        bezel = Math.min(w, h) * 0.45;
-        dome = 0.34;
-      } else {
-        scale = 20;
-        blur = 6.5;
-        bezel = 12;
-      }
-    } else if (kind === "bar") {
-      scale = 22;
-      blur = 10;
-      bezel = 14;
+    if (kind === "logo" || kind === "bar") {
+      // Crystal-clear Liquid Glass: minimal blur so scrolled text bends visibly!
+      scale = isLifted ? 36 : 30;
+      blur = isLifted ? 0.55 : 1.05;
+      bezel = Math.min(h * 0.48, 22);
+      dome = isLifted ? 0.30 : 0.20;
+      sat = 1.12;
+    } else if (kind === "button") {
+      scale = isLifted ? 34 : 24;
+      blur = isLifted ? 0.6 : 1.6;
+      bezel = Math.min(h * 0.46, 18);
+      dome = isLifted ? 0.28 : 0.15;
+      sat = 1.12;
     } else if (kind === "lens") {
-      if (isLifted) {
-        scale = 34;
-        blur = 0.5;
-        bezel = Math.min(w, h) * 0.46;
-        dome = 0.42;
-      } else {
-        scale = 14;
-        blur = 3.5;
-        bezel = 10;
-      }
+      scale = isLifted ? 32 : 20;
+      blur = isLifted ? 0.45 : 1.1;
+      bezel = Math.min(h * 0.48, 18);
+      dome = isLifted ? 0.34 : 0.18;
+      sat = 1.14;
     } else if (kind === "card") {
-      if (isLifted) {
-        scale = 30;
-        blur = 0.8;
-        bezel = 18;
-        dome = 0.22;
-      } else {
-        scale = 24;
-        blur = 11;
-        bezel = 18;
-      }
+      scale = 24;
+      blur = 4.2;
+      bezel = 20;
+      dome = 0.06;
+      sat = 1.08;
     }
 
-    const sig = `${Math.round(w)}x${Math.round(h)}:${scale}:${blur}:${isLifted ? 1 : 0}`;
+    // Quantize width slightly (3px steps) so real-time pill morphing stays 60fps
+    const qw = Math.round(w / 3) * 3;
+    const qh = Math.round(h / 2) * 2;
+    const sig = `${qw}x${qh}:${scale}:${blur}:${isLifted ? 1 : 0}`;
     if (el.dataset.lgSig === sig) return;
     el.dataset.lgSig = sig;
 
@@ -183,7 +181,7 @@
       <feImage x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" href="${png}" result="disp" />
       <feDisplacementMap in="SourceGraphic" in2="disp" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="refracted" />
       <feGaussianBlur in="refracted" stdDeviation="${blur}" edgeMode="duplicate" result="blurred" />
-      <feColorMatrix in="blurred" type="saturate" values="1.6" />
+      <feColorMatrix in="blurred" type="saturate" values="${sat}" />
     `;
 
     el.style.backdropFilter = `url(#${filterId})`;
@@ -192,8 +190,7 @@
 
   function cleanupOrphanFilters() {
     if (!svgDefs) return;
-    const filters = svgDefs.querySelectorAll("filter");
-    filters.forEach((f) => {
+    svgDefs.querySelectorAll("filter").forEach((f) => {
       const id = f.getAttribute("id");
       if (!document.querySelector(`[data-lg-filter-id="${id}"]`)) {
         f.remove();
@@ -219,18 +216,24 @@
   }
 
   /**
-   * Makes any button, logo, or card lift into a crystal Liquid Glass lens
-   * when held/lingered (~140ms) or dragged, allowing elastic pulling!
+   * In-place elastic stretchable Liquid Glass button / logo.
+   * Anchors element in its spot, stretches toward pull direction,
+   * and smoothly brightens with clean white glass sheen as pull grows.
    */
   function attachPullable(el, options = {}) {
     if (!el || el.dataset.lgPullBound) return;
     el.dataset.lgPullBound = "1";
     el.classList.add("lg-pullable");
+    el.setAttribute("draggable", "false");
 
-    const holdDelay = options.holdDelay ?? 140;
-    const liftScale = options.liftScale ?? 1.09;
-    const maxPull = options.maxPull ?? 120;
-    const allowMouseInstantDrag = options.allowMouseInstantDrag ?? true;
+    // Prevent native HTML5 link-drag from cancelling pointer drag!
+    el.addEventListener("dragstart", (e) => e.preventDefault());
+
+    const holdDelay = options.holdDelay ?? 110;
+    const maxAnchorShift = options.maxAnchorShift ?? 7;
+    const maxStretchX = options.maxStretchX ?? 0.14;
+    const maxStretchY = options.maxStretchY ?? 0.12;
+    const pullRange = options.pullRange ?? 85;
 
     let suppressClickUntil = 0;
 
@@ -251,27 +254,52 @@
       const startX = e.clientX;
       const startY = e.clientY;
       const startTime = performance.now();
+      const pointerId = e.pointerId;
 
       let lifted = false;
-      let dragged = false;
+      let stretched = false;
       let finished = false;
+      let captured = false;
 
       el.classList.add("is-pressing");
 
-      function rubberBand(val, limit) {
-        return limit * Math.tanh(val / (limit * 1.15));
+      function applyStretch(dx, dy) {
+        const dist = Math.hypot(dx, dy);
+        // Normalized pull strength 0..1 (base 0.22 on hold, smoothly up to 1.0)
+        const p = Math.min(1, 0.22 + (dist / pullRange) * 0.78);
+        const nx = Math.tanh(dx / 55);
+        const ny = Math.tanh(dy / 55);
+
+        // Stay anchored in place (tiny 0..7px lean toward pull side)
+        const tx = nx * maxAnchorShift;
+        const ty = ny * (maxAnchorShift * 0.75);
+
+        // Elastic volume-preserving stretch along drag axes
+        const ax = Math.abs(nx);
+        const ay = Math.abs(ny);
+        const sx = 1.03 + ax * maxStretchX - ay * 0.025;
+        const sy = 1.03 + ay * maxStretchY - ax * 0.025;
+
+        el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+        el.style.setProperty("--lg-pull", p.toFixed(3));
+        el.style.setProperty("--lg-glow-x", `${(50 + nx * 36).toFixed(1)}%`);
+        el.style.setProperty("--lg-glow-y", `${(50 + ny * 36).toFixed(1)}%`);
       }
 
-      function enterLifted() {
+      function enterLifted(dx = 0, dy = 0) {
         if (lifted || finished) return;
         lifted = true;
         el.classList.remove("is-pressing");
         el.classList.add("is-lifted");
-        el.style.transform = `translate3d(0px, 0px, 0) scale(${liftScale})`;
+        try {
+          el.setPointerCapture(pointerId);
+          captured = true;
+        } catch (_) {}
+        applyStretch(dx, dy);
         updateFilter(el);
       }
 
-      const holdTimer = setTimeout(enterLifted, holdDelay);
+      const holdTimer = setTimeout(() => enterLifted(0, 0), holdDelay);
 
       function onMove(ev) {
         if (finished) return;
@@ -279,27 +307,15 @@
         const dy = ev.clientY - startY;
         const dist = Math.hypot(dx, dy);
 
-        // On touch, allow normal scroll if user immediately swipes vertically before hold activates
-        if (!lifted && ev.pointerType !== "mouse" && dist > 9) {
-          cleanup();
-          return;
-        }
-
-        if (!lifted && ev.pointerType === "mouse" && allowMouseInstantDrag && dist > 6) {
+        if (!lifted && dist > 4) {
           clearTimeout(holdTimer);
-          enterLifted();
+          enterLifted(dx, dy);
         }
 
         if (lifted) {
           if (ev.cancelable) ev.preventDefault();
-          if (dist > 6) dragged = true;
-          const rx = rubberBand(dx, maxPull);
-          const ry = rubberBand(dy, maxPull);
-          // Slight stretch along drag direction for liquid feel
-          const stretch = Math.min(0.06, dist / 2200);
-          el.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) scale(${(
-            liftScale + stretch
-          ).toFixed(3)})`;
+          if (dist > 6) stretched = true;
+          applyStretch(dx, dy);
         }
       }
 
@@ -309,14 +325,23 @@
         clearTimeout(holdTimer);
         el.classList.remove("is-pressing");
 
-        const heldLong = performance.now() - startTime >= 280;
-        if (dragged || (lifted && heldLong)) {
+        if (captured) {
+          try {
+            el.releasePointerCapture(pointerId);
+          } catch (_) {}
+        }
+
+        const heldLong = performance.now() - startTime >= 260;
+        if (stretched || (lifted && heldLong)) {
           suppressClickUntil = performance.now() + 180;
         }
 
         if (lifted) {
           el.classList.remove("is-lifted");
           el.style.transform = "";
+          el.style.setProperty("--lg-pull", "0");
+          el.style.setProperty("--lg-glow-x", "50%");
+          el.style.setProperty("--lg-glow-y", "50%");
           updateFilter(el);
         }
 
@@ -332,12 +357,17 @@
   }
 
   /**
-   * Makes any segmented/nav pill bar lift its indicator into a crystal lens
-   * that smoothly follows pointer across items!
+   * Real-time morphing & lifting Liquid Glass pill bar (Nav & Segmented Tabs).
+   * Bubble smoothly interpolates both position AND width in real time as it slides!
    */
   function attachPillBar(container, itemSelector, pillEl, onPick) {
     if (!container || !pillEl || container.dataset.lgPillBound) return;
     container.dataset.lgPillBound = "1";
+
+    container.querySelectorAll(itemSelector).forEach((item) => {
+      item.setAttribute("draggable", "false");
+      item.addEventListener("dragstart", (e) => e.preventDefault());
+    });
 
     let suppressClickUntil = 0;
 
@@ -358,73 +388,103 @@
       const items = [...container.querySelectorAll(itemSelector)];
       if (!items.length) return;
 
+      const cRect = container.getBoundingClientRect();
+      const metrics = items.map((it) => {
+        const r = it.getBoundingClientRect();
+        const left = r.left - cRect.left;
+        const width = r.width;
+        return { el: it, left, width, center: left + width / 2 };
+      });
+
       const startX = e.clientX;
+      const pointerId = e.pointerId;
       let lifted = false;
       let moved = false;
       let currentBest = null;
+      let captured = false;
 
-      function getLeftOffset(clientX, pillW) {
-        const rect = container.getBoundingClientRect();
-        const localX = clientX - rect.left;
-        const pad = 6;
-        return Math.max(pad, Math.min(rect.width - pillW - pad, localX - pillW / 2));
-      }
+      // Compute continuous interpolated width & clamped left based on pointer X
+      function positionPillAt(clientX) {
+        const localX = clientX - cRect.left;
+        const clampedCenter = Math.max(
+          metrics[0].center,
+          Math.min(metrics[metrics.length - 1].center, localX)
+        );
 
-      function findNearest(centerLeft, pillW) {
-        const cRect = container.getBoundingClientRect();
-        const center = centerLeft + pillW / 2;
-        let best = items[0];
-        let bestDist = Infinity;
-        for (const it of items) {
-          const r = it.getBoundingClientRect();
-          const ic = r.left - cRect.left + r.width / 2;
-          const d = Math.abs(ic - center);
-          if (d < bestDist) {
-            bestDist = d;
-            best = it;
+        // Interpolate width between the two neighboring tabs in real time!
+        let interpWidth = metrics[0].width;
+        for (let i = 0; i < metrics.length - 1; i++) {
+          const a = metrics[i];
+          const b = metrics[i + 1];
+          if (clampedCenter >= a.center && clampedCenter <= b.center) {
+            const span = Math.max(1, b.center - a.center);
+            const t = (clampedCenter - a.center) / span;
+            interpWidth = a.width + (b.width - a.width) * t;
+            break;
           }
         }
-        return best;
+        if (clampedCenter >= metrics[metrics.length - 1].center) {
+          interpWidth = metrics[metrics.length - 1].width;
+        }
+
+        const pad = 5;
+        const left = Math.max(
+          pad,
+          Math.min(cRect.width - interpWidth - pad, localX - interpWidth / 2)
+        );
+
+        pillEl.style.width = `${interpWidth.toFixed(1)}px`;
+        pillEl.style.left = `${left.toFixed(1)}px`;
+        updateFilter(pillEl);
+
+        // Find nearest item under pill center
+        const pillCenter = left + interpWidth / 2;
+        let best = metrics[0];
+        let bestDist = Infinity;
+        for (const m of metrics) {
+          const d = Math.abs(m.center - pillCenter);
+          if (d < bestDist) {
+            bestDist = d;
+            best = m;
+          }
+        }
+        currentBest = best.el;
+        items.forEach((it) => it.classList.toggle("active", it === currentBest));
       }
 
       function enterLift(clientX) {
         if (lifted) return;
         lifted = true;
         container.classList.add("is-pill-lifted");
-        updateFilter(pillEl);
-
-        const pillW = pillEl.offsetWidth || items[0].offsetWidth;
-        const left = getLeftOffset(clientX, pillW);
-        pillEl.style.left = `${left}px`;
-        currentBest = findNearest(left, pillW);
-        if (currentBest) {
-          items.forEach((it) => it.classList.toggle("active", it === currentBest));
-        }
+        try {
+          container.setPointerCapture(pointerId);
+          captured = true;
+        } catch (_) {}
+        positionPillAt(clientX);
       }
 
-      const holdTimer = setTimeout(() => enterLift(startX), 120);
+      const holdTimer = setTimeout(() => enterLift(startX), 110);
 
       function onMove(ev) {
         const dx = Math.abs(ev.clientX - startX);
-        if (!lifted && dx > 5) {
+        if (!lifted && dx > 4) {
           clearTimeout(holdTimer);
           enterLift(ev.clientX);
         }
         if (lifted) {
           if (ev.cancelable) ev.preventDefault();
-          if (dx > 5) moved = true;
-          const pillW = pillEl.offsetWidth || items[0].offsetWidth;
-          const left = getLeftOffset(ev.clientX, pillW);
-          pillEl.style.left = `${left}px`;
-          currentBest = findNearest(left, pillW);
-          if (currentBest) {
-            items.forEach((it) => it.classList.toggle("active", it === currentBest));
-          }
+          if (dx > 4) moved = true;
+          positionPillAt(ev.clientX);
         }
       }
 
       function onUp() {
         clearTimeout(holdTimer);
+        if (captured) {
+          try {
+            container.releasePointerCapture(pointerId);
+          } catch (_) {}
+        }
         if (lifted) {
           container.classList.remove("is-pill-lifted");
           updateFilter(pillEl);
