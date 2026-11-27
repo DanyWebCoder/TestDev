@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Glisse Glass — Clean Optical Refraction & In-Place Elastic Stretch Engine
+   Glisse Glass — Edge-Refractive Liquid Glass & Elastic Stretch Engine
    ========================================================================== */
 (function (global) {
   const supportsBackdropSvg =
@@ -24,7 +24,7 @@
     document.body.appendChild(svgContainer);
   }
 
-  function buildDisplacementPng(w, h, radius, bezelWidth, dome) {
+  function buildDisplacementPng(w, h, radius, bezelWidth, dome, rimPower) {
     const maxDim = 240;
     const scaleFactor = Math.min(1, maxDim / Math.max(w, h));
     const cw = Math.max(4, Math.round(w * scaleFactor));
@@ -72,7 +72,7 @@
           }
 
           const t = Math.max(0, Math.min(1, 1 - depth / Math.max(1, bezel)));
-          const rimMag = Math.pow(t, 1.45);
+          const rimMag = Math.pow(t, rimPower);
 
           const cx = px / (cw / 2);
           const cy = py / (ch / 2);
@@ -115,50 +115,56 @@
 
     const radius = parseFloat(el.dataset.lgRadius || "24");
 
-    let scale = 22;
+    let scale = 20;
     let blur = 2.0;
-    let bezel = 18;
-    let dome = 0.16;
+    let bezel = 14;
+    let dome = 0.08;
+    let rimPower = 1.65;
     let sat = 1.10;
 
     if (kind === "logo") {
-      // Bubble lens refraction of page text underneath, crisp logo text above
-      scale = isLifted ? 32 : 26;
-      blur = isLifted ? 0.55 : 0.75;
-      bezel = Math.min(h * 0.48, 20);
-      dome = isLifted ? 0.36 : 0.28;
-      sat = 1.12;
-    } else if (kind === "bar") {
-      // Slightly gentler bubble lens distortion on navbar
-      scale = 20;
-      blur = 0.9;
-      bezel = Math.min(h * 0.46, 18);
-      dome = 0.22;
+      // Clean rim refraction bending page text under the logo like a glass droplet
+      scale = isLifted ? 26 : 20;
+      blur = isLifted ? 0.5 : 0.7;
+      bezel = Math.min(h * 0.44, 15);
+      dome = isLifted ? 0.14 : 0.09;
+      rimPower = 1.7;
       sat = 1.10;
+    } else if (kind === "bar") {
+      // Slightly gentler distortion on navbar
+      scale = 16;
+      blur = 0.85;
+      bezel = Math.min(h * 0.36, 12);
+      dome = 0.05;
+      rimPower = 1.85;
+      sat = 1.09;
     } else if (kind === "lens") {
-      // Lifted bubble inside navbar: bends backdrop underneath without warping nav links above
-      scale = isLifted ? 28 : 16;
-      blur = isLifted ? 0.45 : 1.0;
-      bezel = Math.min(h * 0.48, 18);
-      dome = isLifted ? 0.34 : 0.16;
-      sat = 1.12;
+      // Authentic Liquid Glass bubble: clean center, gentle refraction strictly along edges!
+      scale = isLifted ? 17 : 10;
+      blur = isLifted ? 0.45 : 1.1;
+      bezel = isLifted ? 9.5 : 7;
+      dome = isLifted ? 0.02 : 0;
+      rimPower = 2.1;
+      sat = 1.10;
     } else if (kind === "button") {
-      scale = isLifted ? 32 : 22;
-      blur = isLifted ? 0.55 : 1.4;
-      bezel = Math.min(h * 0.46, 18);
-      dome = isLifted ? 0.34 : 0.18;
+      scale = isLifted ? 26 : 19;
+      blur = isLifted ? 0.55 : 1.35;
+      bezel = Math.min(h * 0.40, 14);
+      dome = isLifted ? 0.14 : 0.07;
+      rimPower = 1.75;
       sat = 1.10;
     } else if (kind === "card") {
-      scale = 22;
+      scale = 20;
       blur = 3.8;
-      bezel = 20;
-      dome = 0.08;
+      bezel = 18;
+      dome = 0.04;
+      rimPower = 1.7;
       sat = 1.08;
     }
 
     const qw = Math.round(w / 3) * 3;
     const qh = Math.round(h / 2) * 2;
-    const sig = `${qw}x${qh}:${scale}:${blur}:${isLifted ? 1 : 0}`;
+    const sig = `${qw}x${qh}:${scale}:${blur}:${bezel}:${isLifted ? 1 : 0}`;
     if (el.dataset.lgSig === sig) return;
     el.dataset.lgSig = sig;
 
@@ -173,6 +179,33 @@
       filterEl.setAttribute("filterUnits", "userSpaceOnUse");
       filterEl.setAttribute("primitiveUnits", "userSpaceOnUse");
       filterEl.setAttribute("color-interpolation-filters", "sRGB");
+
+      const feImg = document.createElementNS("http://www.w3.org/2000/svg", "feImage");
+      feImg.setAttribute("x", "0");
+      feImg.setAttribute("y", "0");
+      feImg.setAttribute("preserveAspectRatio", "none");
+      feImg.setAttribute("result", "disp");
+
+      const feDisp = document.createElementNS("http://www.w3.org/2000/svg", "feDisplacementMap");
+      feDisp.setAttribute("in", "SourceGraphic");
+      feDisp.setAttribute("in2", "disp");
+      feDisp.setAttribute("xChannelSelector", "R");
+      feDisp.setAttribute("yChannelSelector", "G");
+      feDisp.setAttribute("result", "refracted");
+
+      const feBlur = document.createElementNS("http://www.w3.org/2000/svg", "feGaussianBlur");
+      feBlur.setAttribute("in", "refracted");
+      feBlur.setAttribute("edgeMode", "duplicate");
+      feBlur.setAttribute("result", "blurred");
+
+      const feSat = document.createElementNS("http://www.w3.org/2000/svg", "feColorMatrix");
+      feSat.setAttribute("in", "blurred");
+      feSat.setAttribute("type", "saturate");
+
+      filterEl.appendChild(feImg);
+      filterEl.appendChild(feDisp);
+      filterEl.appendChild(feBlur);
+      filterEl.appendChild(feSat);
       svgDefs.appendChild(filterEl);
     }
 
@@ -181,13 +214,15 @@
     filterEl.setAttribute("width", String(w));
     filterEl.setAttribute("height", String(h));
 
-    const png = buildDisplacementPng(w, h, radius, bezel, dome);
-    filterEl.innerHTML = `
-      <feImage x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" href="${png}" result="disp" />
-      <feDisplacementMap in="SourceGraphic" in2="disp" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="refracted" />
-      <feGaussianBlur in="refracted" stdDeviation="${blur}" edgeMode="duplicate" result="blurred" />
-      <feColorMatrix in="blurred" type="saturate" values="${sat}" />
-    `;
+    const [feImg, feDisp, feBlur, feSat] = filterEl.children;
+    const png = buildDisplacementPng(w, h, radius, bezel, dome, rimPower);
+
+    feImg.setAttribute("width", String(w));
+    feImg.setAttribute("height", String(h));
+    feImg.setAttribute("href", png);
+    feDisp.setAttribute("scale", String(scale));
+    feBlur.setAttribute("stdDeviation", String(blur));
+    feSat.setAttribute("values", String(sat));
 
     el.style.backdropFilter = `url(#${filterId})`;
     el.style.webkitBackdropFilter = `url(#${filterId})`;
@@ -221,8 +256,8 @@
   }
 
   /**
-   * In-place elastic stretchable Liquid Glass button / logo.
-   * Holds indefinitely without resetting until pointer is actually released!
+   * In-place elastic stretchable Liquid Glass button / logo / modal close.
+   * Stays stretched infinitely within limits until pointer is actually released!
    */
   function attachPullable(el, options = {}) {
     if (!el || el.dataset.lgPullBound) return;
@@ -235,10 +270,11 @@
     el.addEventListener("selectstart", (e) => e.preventDefault());
     el.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    const holdDelay = options.holdDelay ?? 110;
+    const holdDelay = options.holdDelay ?? 100;
     const maxAnchorShift = options.maxAnchorShift ?? 7;
-    const maxStretchX = options.maxStretchX ?? 0.15;
-    const maxStretchY = options.maxStretchY ?? 0.13;
+    const maxStretchX = options.maxStretchX ?? 0.16;
+    const maxStretchY = options.maxStretchY ?? 0.14;
+    const pullRange = options.pullRange ?? 75;
 
     let suppressClickUntil = 0;
     let activePointerId = null;
@@ -257,8 +293,6 @@
     el.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       if (activePointerId !== null) return;
-
-      // Prevent native mouse focus/selection/link-drag behaviors without blocking tap clicks
       if (e.pointerType === "mouse") e.preventDefault();
 
       const pointerId = e.pointerId;
@@ -278,18 +312,17 @@
 
       function applyStretch(dx, dy) {
         const dist = Math.hypot(dx, dy);
-        // Smooth asymptotic whiteness & stretch within natural limits
-        const p = Math.min(1, 0.22 + (1 - Math.exp(-dist / 75)) * 0.78);
+        const p = Math.min(1, 0.22 + (1 - Math.exp(-dist / pullRange)) * 0.78);
         const nx = Math.tanh(dx / 65);
         const ny = Math.tanh(dy / 55);
 
         const tx = nx * maxAnchorShift;
-        const ty = ny * (maxAnchorShift * 0.75);
+        const ty = ny * (maxAnchorShift * 0.8);
 
         const ax = Math.abs(nx);
         const ay = Math.abs(ny);
-        const sx = 1.035 + ax * maxStretchX - ay * 0.025;
-        const sy = 1.035 + ay * maxStretchY - ax * 0.025;
+        const sx = 1.04 + ax * maxStretchX - ay * 0.025;
+        const sy = 1.04 + ay * maxStretchY - ax * 0.025;
 
         el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
         el.style.setProperty("--lg-pull", p.toFixed(3));
@@ -311,6 +344,12 @@
       }
 
       const holdTimer = setTimeout(() => enterLifted(lastDx, lastDy), holdDelay);
+
+      function onTouchMove(ev) {
+        if (!finished && lifted && ev.cancelable) {
+          ev.preventDefault();
+        }
+      }
 
       function onMove(ev) {
         if (finished || ev.pointerId !== pointerId) return;
@@ -358,11 +397,13 @@
           updateFilter(el);
         }
 
+        window.removeEventListener("touchmove", onTouchMove, { passive: false });
         window.removeEventListener("pointermove", onMove, { passive: false });
         window.removeEventListener("pointerup", cleanup);
         window.removeEventListener("pointercancel", cleanup);
       }
 
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
       window.addEventListener("pointermove", onMove, { passive: false });
       window.addEventListener("pointerup", cleanup);
       window.addEventListener("pointercancel", cleanup);
@@ -371,7 +412,6 @@
 
   /**
    * Real-time width-following & lifting Liquid Glass pill bar (Nav & Tabs).
-   * When lifted, pill width follows the currently hovered tab cleanly!
    */
   function attachPillBar(container, itemSelector, pillEl, onPick) {
     if (!container || !pillEl || container.dataset.lgPillBound) return;
@@ -425,7 +465,6 @@
       let captured = false;
 
       function getHoveredMetric(localX) {
-        // Prefer exact tab hit-box first, otherwise nearest center
         for (const m of metrics) {
           if (localX >= m.left && localX <= m.right) return m;
         }
@@ -446,7 +485,6 @@
         const target = getHoveredMetric(localX);
         currentBest = target.el;
 
-        // Width follows the hovered tab smoothly via CSS transition!
         const targetW = target.width;
         pillEl.style.width = `${targetW.toFixed(1)}px`;
 
@@ -473,6 +511,12 @@
       }
 
       const holdTimer = setTimeout(() => enterLift(lastClientX), 110);
+
+      function onTouchMove(ev) {
+        if (!finished && lifted && ev.cancelable) {
+          ev.preventDefault();
+        }
+      }
 
       function onMove(ev) {
         if (finished || ev.pointerId !== pointerId) return;
@@ -512,11 +556,13 @@
             }
           }
         }
+        window.removeEventListener("touchmove", onTouchMove, { passive: false });
         window.removeEventListener("pointermove", onMove, { passive: false });
         window.removeEventListener("pointerup", onUp);
         window.removeEventListener("pointercancel", onUp);
       }
 
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
       window.addEventListener("pointermove", onMove, { passive: false });
       window.addEventListener("pointerup", onUp);
       window.addEventListener("pointercancel", onUp);
