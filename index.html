@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Моё цифровое пространство - публикации, проекты и связь со мной в одном месте.">
+    <title>Dany's сайт-хаб</title>
+    <link rel="stylesheet" href="./glisse-glass.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --dark-bg: #060a14;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.62);
+            --plus-color: #ff8c00;
+            --plus-glow: rgba(255, 140, 0, 0.35);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Liquid Refraction Backdrop (gives glass edges light & color to bend) */
+        .bg-ambient {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 65% 45% at 15% 18%, rgba(37, 99, 235, 0.22), transparent 65%),
+                radial-gradient(ellipse 55% 45% at 85% 25%, rgba(56, 189, 248, 0.14), transparent 65%),
+                radial-gradient(ellipse 60% 50% at 50% 82%, rgba(59, 130, 246, 0.16), transparent 68%);
+            transition: background 0.6s ease;
+        }
+
+        body.plus-active .bg-ambient {
+            background:
+                radial-gradient(ellipse 65% 45% at 15% 18%, rgba(255, 140, 0, 0.16), transparent 65%),
+                radial-gradient(ellipse 55% 45% at 85% 25%, rgba(59, 130, 246, 0.18), transparent 65%),
+                radial-gradient(ellipse 60% 50% at 50% 82%, rgba(255, 180, 30, 0.14), transparent 68%);
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(55px);
+            opacity: 0.42;
+            animation: orbDrift 18s ease-in-out infinite alternate;
+        }
+
+        .bg-orb-1 {
+            width: 340px;
+            height: 340px;
+            top: -70px;
+            left: 5%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.7), rgba(29, 78, 216, 0));
+        }
+
+        .bg-orb-2 {
+            width: 300px;
+            height: 300px;
+            top: 38%;
+            right: -60px;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.55), rgba(59, 130, 246, 0));
+            animation-delay: -6s;
+        }
+
+        .bg-orb-3 {
+            width: 380px;
+            height: 380px;
+            bottom: -90px;
+            left: 25%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.42), rgba(59, 130, 246, 0));
+            animation-delay: -11s;
+        }
+
+        body.plus-active .bg-orb-1 {
+            background: radial-gradient(circle, rgba(255, 155, 30, 0.55), rgba(255, 140, 0, 0));
+        }
+
+        @keyframes orbDrift {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(40px, 28px, 0) scale(1.12); }
+        }
+
+        .bg-dots {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-dot {
+            position: absolute;
+            width: 3.5px;
+            height: 3.5px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.35;
+            box-shadow: 0 0 6px var(--accent-glow);
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Logo as pullable Liquid Glass button */
+        .logo {
+            font-size: 1.12rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            padding: 11px 22px;
+            background: var(--lg-tint-btn);
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: grab;
+            touch-action: none;
+            color: var(--text-primary);
+        }
+
+        .logo:hover {
+            background: rgba(59, 130, 246, 0.22);
+        }
+
+        .logo-blue {
+            color: #60a5fa;
+            text-shadow: 0 0 14px rgba(59, 130, 246, 0.55);
+        }
+
+        .logo-white {
+            color: var(--text-primary);
+        }
+
+        .logo-plus {
+            display: none;
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #ffcc00 40%, #ff8c00 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 8px rgba(255, 140, 0, 0.8));
+            margin-left: 2px;
+            animation: plusGlow 2.5s ease-in-out infinite;
+        }
+
+        body.plus-active .logo-plus {
+            display: inline-block;
+        }
+
+        @keyframes plusGlow {
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 140, 0, 0.6)); }
+            50% { filter: drop-shadow(0 0 14px rgba(255, 200, 0, 1)); }
+        }
+
+        /* Liquid Glass Navigation Bar */
+        nav {
+            position: relative;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 6px;
+            border-radius: 999px;
+            max-width: 95%;
+            touch-action: none;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            padding: 9px 18px;
+            border-radius: 999px;
+            position: relative;
+            z-index: 2;
+            white-space: nowrap;
+            transition: color 0.22s ease;
+        }
+
+        nav a.active {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .nav-indicator {
+            top: 6px;
+            bottom: 6px;
+            border-radius: 999px;
+        }
+
+        /* Main Hero */
+        main {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 150px 20px 100px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 700;
+            line-height: 1.16;
+            letter-spacing: -0.025em;
+            margin-bottom: 28px;
+            max-width: 900px;
+        }
+
+        .subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .highlight {
+            position: relative;
+            display: inline-block;
+            color: var(--text-secondary);
+        }
+
+        .highlight::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            height: 2px;
+            width: 100%;
+            border-radius: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+            transform: scaleX(0);
+            transform-origin: left center;
+        }
+
+        .reveal.active .highlight {
+            animation: highlightColor 0.9s ease 0.4s both;
+        }
+
+        .reveal.active .highlight::after {
+            animation: underlineGrow 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
+        }
+
+        .reveal.seen:not(.active) .highlight {
+            animation: highlightColorBack 0.5s ease both;
+        }
+
+        .reveal.seen:not(.active) .highlight::after {
+            animation: underlineShrink 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes highlightColor {
+            from { color: var(--text-secondary); text-shadow: 0 0 0 transparent; }
+            to { color: #60a5fa; text-shadow: 0 0 14px rgba(59, 130, 246, 0.5); }
+        }
+
+        @keyframes underlineGrow {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
+        @keyframes highlightColorBack {
+            from { color: #60a5fa; text-shadow: 0 0 14px rgba(59, 130, 246, 0.5); }
+            to { color: var(--text-secondary); text-shadow: 0 0 0 transparent; }
+        }
+
+        @keyframes underlineShrink {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+
+        .description {
+            font-size: 1.08rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.65;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 100px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        #publications { margin-top: 20vh; }
+
+        .section-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 42px;
+            text-align: center;
+        }
+
+        .publications-container, .contact-container {
+            border-radius: 26px;
+            padding: 30px;
+            max-width: 920px;
+            margin: 0 auto 36px;
+            transition: background 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .publications-container.plus-mode {
+            background: rgba(255, 140, 0, 0.08);
+            box-shadow: 0 20px 60px rgba(255, 140, 0, 0.14);
+        }
+
+        /* Liquid Glass Segmented Tabs (Обычные / Плюс) */
+        .pubs-tabs-wrap {
+            display: none;
+            justify-content: center;
+            margin: 0 auto 30px;
+            max-width: 920px;
+        }
+
+        .pubs-tabs-wrap.visible {
+            display: flex;
+        }
+
+        .pubs-tabs {
+            position: relative;
+            display: flex;
+            gap: 4px;
+            padding: 5px;
+            border-radius: 999px;
+            touch-action: none;
+        }
+
+        .pubs-tab {
+            padding: 10px 28px;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+            transition: color 0.25s ease;
+        }
+
+        .pubs-tab.active {
+            color: #ffffff;
+        }
+
+        .pubs-tab-indicator {
+            top: 5px;
+            bottom: 5px;
+            border-radius: 999px;
+        }
+
+        .pubs-tab-indicator.plus {
+            background: linear-gradient(135deg, rgba(255, 220, 120, 0.45), rgba(255, 140, 0, 0.65));
+            box-shadow: 0 0 22px rgba(255, 140, 0, 0.45);
+        }
+
+        .publications-grid, .social-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .publication-card, .social-card {
+            background: rgba(59, 130, 246, 0.08);
+            border-radius: 18px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 184px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .publication-card.plus-card {
+            background: rgba(255, 140, 0, 0.10);
+        }
+
+        .publication-card.plus-card .pub-date {
+            color: #ffb74d;
+            border-top-color: rgba(255, 140, 0, 0.22);
+        }
+
+        .publication-card.plus-card .pub-title::before {
+            content: '✨ ';
+        }
+
+        .social-card {
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            min-height: auto;
+            padding: 20px 26px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            cursor: grab;
+        }
+
+        .publication-card.animate, .social-card.animate {
+            animation: slideUpFade 0.6s ease-out forwards;
+        }
+
+        .publication-card.hidden { display: none; }
+
+        @keyframes slideUpFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pub-title { font-size: 1.18rem; font-weight: 600; margin-bottom: 10px; }
+        .pub-excerpt { color: var(--text-secondary); line-height: 1.6; font-size: 0.92rem; flex-grow: 1; }
+        .pub-date {
+            color: #60a5fa;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            opacity: 0.9;
+        }
+
+        .show-more-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 36px;
+            background: var(--lg-tint-btn);
+            border: none;
+            border-radius: 999px;
+            color: #93c5fd;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: grab;
+            margin: 0 auto;
+        }
+
+        .show-more-btn.plus-mode {
+            background: rgba(255, 140, 0, 0.16);
+            color: #ffcc66;
+        }
+
+        .show-more-btn:hover {
+            background: rgba(59, 130, 246, 0.26);
+            color: #ffffff;
+        }
+
+        .show-more-btn.plus-mode:hover {
+            background: rgba(255, 140, 0, 0.28);
+            color: #ffffff;
+        }
+
+        .social-icon { font-size: 1.45rem; }
+
+        footer {
+            position: relative;
+            z-index: 1;
+            padding: 32px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .footer-left a { color: #60a5fa; text-decoration: none; font-weight: 600; transition: opacity 0.25s ease; }
+        .footer-right { color: var(--text-secondary); font-size: 0.9rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+        .footer-sub-btn {
+            color: #ffd180;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            background: rgba(255, 140, 0, 0.14);
+            border-radius: 999px;
+            cursor: grab;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-sub-btn:hover {
+            background: rgba(255, 140, 0, 0.28);
+            color: #ffffff;
+        }
+
+        body.plus-active .footer-sub-btn {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 204, 0, 0.35), rgba(255, 140, 0, 0.45));
+            color: #ffffff;
+        }
+
+        .reveal { opacity: 0; }
+        .reveal.active { opacity: 1; animation: revealIn 0.8s ease-out both; }
+        .reveal.seen:not(.active) { opacity: 0; animation: revealOut 0.4s ease both; }
+
+        @keyframes revealIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes revealOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(0); }
+        }
+
+        .publication-card:hover {
+            background: rgba(59, 130, 246, 0.14);
+            transform: translateY(-5px);
+        }
+
+        .publication-card.plus-card:hover {
+            background: rgba(255, 140, 0, 0.18);
+        }
+
+        .social-card:hover {
+            background: rgba(59, 130, 246, 0.18);
+        }
+
+        .footer-left a:hover { opacity: 0.8; }
+        nav a:hover { color: #ffffff; }
+
+        html.hover-off .logo:hover { background: var(--lg-tint-btn); }
+        html.hover-off nav a:hover { color: var(--text-secondary); }
+        html.hover-off nav a.active:hover { color: #ffffff; }
+        html.hover-off .publication-card:hover { background: rgba(59, 130, 246, 0.08); transform: none; }
+        html.hover-off .publication-card.plus-card:hover { background: rgba(255, 140, 0, 0.10); }
+        html.hover-off .show-more-btn:hover { background: var(--lg-tint-btn); color: #93c5fd; }
+        html.hover-off .show-more-btn.plus-mode:hover { background: rgba(255, 140, 0, 0.16); color: #ffcc66; }
+        html.hover-off .social-card:hover { background: rgba(59, 130, 246, 0.08); }
+        html.hover-off .footer-left a:hover { opacity: 1; }
+        html.hover-off .footer-sub-btn:hover { background: rgba(255, 140, 0, 0.14); color: #ffd180; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 15, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: overlayIn 0.28s ease both;
+        }
+
+        .modal-overlay.active .modal {
+            animation: modalIn 0.36s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+        }
+
+        @keyframes overlayIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(28px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal {
+            background: rgba(14, 22, 42, 0.52);
+            border-radius: 26px;
+            padding: 30px;
+            max-width: 520px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal.plus-theme {
+            --lg-rim-b: rgba(255, 204, 0, 0.22);
+            --lg-rim-c: rgba(255, 140, 0, 0.50);
+        }
+
+        .modal-scroll {
+            overflow-y: auto;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .modal-close {
+            position: absolute !important;
+            top: 15px;
+            right: 15px;
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-right: 40px;
+        }
+
+        .sub-status {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: rgba(59, 130, 246, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .sub-status.active {
+            background: linear-gradient(135deg, rgba(255, 204, 0, 0.14), rgba(255, 140, 0, 0.14));
+            border-color: rgba(255, 140, 0, 0.35);
+        }
+
+        .sub-status-icon { font-size: 2rem; flex-shrink: 0; }
+        .sub-status-text { flex-grow: 1; }
+        .sub-status-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+        .sub-status-desc { color: var(--text-secondary); font-size: 0.85rem; }
+
+        .sub-tutorial { margin-bottom: 16px; }
+
+        .sub-step {
+            display: flex;
+            gap: 14px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+
+        .sub-step-num {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffffff, #ffcc00, #ff8c00);
+            color: var(--dark-bg);
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sub-step-text { flex-grow: 1; color: var(--text-secondary); font-size: 0.92rem; line-height: 1.5; }
+        .sub-step-text b { color: var(--text-primary); }
+
+        .sub-step-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: rgba(59, 130, 246, 0.18);
+            color: #93c5fd;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: grab;
+        }
+
+        .sub-step-btn:hover {
+            background: rgba(59, 130, 246, 0.32);
+            color: #ffffff;
+        }
+
+        .sub-warning {
+            padding: 12px 14px;
+            background: rgba(244, 67, 54, 0.10);
+            border: 1px solid rgba(244, 67, 54, 0.25);
+            border-radius: 14px;
+            color: #ff8a75;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .sub-warning-icon { flex-shrink: 0; font-size: 1.1rem; }
+        .sub-benefits { margin-top: 16px; }
+        .sub-benefits-title { font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
+
+        .sub-benefit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: rgba(255, 140, 0, 0.08);
+            border: 1px solid rgba(255, 140, 0, 0.18);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .sub-benefit-icon { font-size: 1.2rem; }
+
+        .gold-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(255, 245, 205, 0.88) 0%, rgba(255, 204, 0, 0.85) 40%, rgba(255, 140, 0, 0.88) 100%);
+            border: none;
+            border-radius: 999px;
+            color: var(--dark-bg);
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: grab;
+            box-shadow: 0 8px 24px rgba(255, 140, 0, 0.30);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .ghost-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            border-radius: 999px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: grab;
+            margin-top: 10px;
+        }
+
+        .gift-giver { text-align: center; padding: 20px 10px; }
+        .gift-icon { font-size: 4rem; margin-bottom: 16px; animation: giftFloat 2s ease-in-out infinite; }
+        @keyframes giftFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .gift-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffffff, #ffcc00, #ff8c00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gift-text { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px; }
+
+        .loader {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.25);
+            border-top-color: #ffcc00;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .success-check {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffffff, #ffcc00, #ff8c00);
+            color: var(--dark-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            animation: successPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+            box-shadow: 0 0 30px rgba(255, 140, 0, 0.5);
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0) rotate(-180deg); }
+            60% { transform: scale(1.15) rotate(10deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        .success-title { text-align: center; font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+        .success-text { text-align: center; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px; }
+
+        .active-sub-info {
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(255, 204, 0, 0.10), rgba(255, 140, 0, 0.10));
+            border: 1px solid rgba(255, 140, 0, 0.3);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .active-sub-info .sub-info-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #ffffff, #ffcc00, #ff8c00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .active-sub-info .sub-info-date { color: var(--text-secondary); font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 10px;
+                top: 10px;
+            }
+
+            nav {
+                padding: 5px;
+                gap: 4px;
+                width: fit-content;
+                margin: 0 auto;
+                max-width: 98%;
+            }
+
+            nav a {
+                padding: 7px 12px;
+                font-size: 0.8rem;
+            }
+
+            .nav-indicator {
+                top: 5px;
+                bottom: 5px;
+            }
+
+            section { scroll-margin-top: 60px; }
+
+            .publications-grid, .social-grid { grid-template-columns: 1fr; }
+            .publications-container, .contact-container { padding: 20px; }
+
+            footer {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .footer-right { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-ambient" aria-hidden="true">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+    </div>
+    <div class="bg-dots" id="bgDots"></div>
+
+    <header>
+        <a href="#home" class="logo lg-surface lg-plus-reactive" id="logoBtn" data-lg="logo" data-lg-radius="999">
+            <span>🌐</span>
+            <span class="logo-text">
+                <span class="logo-blue">Dany</span><span class="logo-white">.run.place</span><span class="logo-plus">+</span>
+            </span>
+        </a>
+
+        <nav id="nav" class="lg-surface lg-plus-reactive" data-lg="bar" data-lg-radius="999">
+            <div class="nav-indicator lg-lens-pill" id="navIndicator" data-lg="lens" data-lg-radius="999"></div>
+            <a href="#home" class="nav-link active" data-section="about">Главная</a>
+            <a href="#publications" class="nav-link" data-section="publications">Публикации</a>
+            <a href="#contact" class="nav-link" data-section="contact">Связь</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="about" class="reveal active-section">
+            <h1>Добро пожаловать в<br>мое цифровое пространство</h1>
+            <p class="subtitle">Я Dany - <span class="highlight">Дизайнер & Вайбкодер</span></p>
+            <p class="description">
+                Создаю сайты и приложения, которые выглядят современно, которые работают быстро и решают реальные задачи. Прорабатываю интерфейс, логику и детали, а нейросети использую как инструмент, чтобы быстрее превращать идеи в полноценные цифровые продукты.
+            </p>
+        </div>
+
+        <section id="publications">
+            <h2 class="section-title reveal">Публикации</h2>
+            <div class="pubs-tabs-wrap" id="pubsTabsWrap">
+                <div class="pubs-tabs lg-surface" id="pubsTabs" data-lg="bar" data-lg-radius="999">
+                    <div class="pubs-tab-indicator lg-lens-pill" id="pubsTabIndicator" data-lg="lens" data-lg-radius="999"></div>
+                    <button class="pubs-tab active" data-tab="regular" onclick="switchPubsTab('regular')">Обычные</button>
+                    <button class="pubs-tab" data-tab="plus" onclick="switchPubsTab('plus')">Плюс</button>
+                </div>
+            </div>
+            <div class="publications-container lg-surface reveal" id="pubsContainer" data-lg="card" data-lg-radius="26">
+                <div class="publications-grid" id="publicationsGrid"></div>
+            </div>
+            <button class="show-more-btn lg-surface reveal" id="showMoreBtn" data-lg="button" data-lg-radius="999" onclick="togglePublications()">
+                <span id="showMoreText">Показать ещё</span>
+                <span id="hiddenCount">(0)</span>
+            </button>
+        </section>
+
+        <section id="contact">
+            <h2 class="section-title reveal">Связь</h2>
+            <div class="contact-container lg-surface reveal" data-lg="card" data-lg-radius="26">
+                <div class="social-grid" id="socialGrid"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-left">Made by <a href="#" target="_blank">Dany</a></div>
+        <div class="footer-right">
+            <span>© Dany 2026</span>
+            <a href="#sub" class="footer-sub-btn lg-surface" id="footerSubBtn" data-lg="button" data-lg-radius="999" onclick="handleSubLink(event)">
+                <span>✨</span>
+                <span id="footerSubLabel">Подписка</span>
+            </a>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+        <div class="modal lg-surface" id="modal" data-lg="card" data-lg-radius="26">
+            <button class="modal-close lg-surface" id="modalCloseBtn" data-lg="button" data-lg-radius="999" onclick="closeModal()">✕</button>
+            <div class="modal-scroll" id="modalScroll">
+                <div id="modalContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./glisse-glass.js"></script>
+    <script>
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+
+        const CONFIG = {
+            publications: [
+                { date: '04-05-2026 18:51', title: 'Первая публикация', excerpt: 'Здравствуйте всем! Это первая публикация на сайте, здесь будут новости и много чего интересного.' },
+                { date: '01-06-2026 19:04', title: 'Выход из бета-версии', excerpt: 'Уважаемые посетители сайта! С 4 мая по 1 июня сайт прошёл через множество изменений и улучшений. Я рад сообщить, что сайт наконец вышел из бета-версии! Спасибо за вашу поддержку.' },
+                { date: '22-08-2026 20:30', title: 'Уважаемые посетители сайта!', excerpt: 'Я выпустил небольшое обновление сайта: Исправил несколько ошибок и Улучшил дизайн.' },
+                { date: '05-09-2026 14:49', title: 'Крупное обновление', excerpt: 'Я выпустил крупное обновление, новая вкладка - событие. Теперь каждую осень (Зиму тоже может быть но это не точно) будут проходить события с призами.' },
+                { date: '19-11-2026 22:55', title: 'Конец осеннего события', excerpt: 'Вот и закончилось осеннее событие, и кстатит интересный факт - никто не забрал не один приз, но в новом обновлении появилась подписка плюс.'}
+            ],
+            plusPublications: [
+                { date: '19-11-2026 23:00', title: 'Поздравляю!', excerpt: 'Спасибо за приобретение подписки Плюс! А здесь будут особенные публикации только для пользователей с подпиской Плюс.' }
+            ],
+            socialLinks: [
+                { icon: '✈️', name: 'Telegram Channel', url: 'https://t.me/DanyNet' }
+            ]
+        };
+
+        const GIFT_CODES = [
+            { code: 'S2LKO7M$0QMIM81KD9', isWork: false, days: 30 },
+            { code: 'BDGIFT2KD9DM4L2BTK', isWork: false, days: 36 }
+        ];
+
+        const TG_CHANNEL_URL = 'https://t.me/DanyNet/8';
+        const TG_DM_URL = 'https://t.me/DanyNet?direct';
+
+        let showingAllPublications = false;
+        const visibleLimit = 3;
+        let currentActiveSection = 'about';
+        let currentPubsTab = 'regular';
+
+        function bindModalPullables() {
+            GlisseGlass.refresh(document.getElementById('modalOverlay'));
+            document.querySelectorAll('#modalContent .gold-btn, #modalContent .ghost-btn, #modalContent .sub-step-btn').forEach((btn) => {
+                btn.classList.add('lg-surface');
+                if (!btn.dataset.lg) {
+                    btn.dataset.lg = 'button';
+                    btn.dataset.lgRadius = '999';
+                }
+                GlisseGlass.attachPullable(btn, { holdDelay: 130, maxPull: 95 });
+            });
+            GlisseGlass.refresh(document.getElementById('modalOverlay'));
+        }
+
+        function getPlusStatus() {
+            const code = localStorage.getItem('dany_plus_code');
+            const expiryStr = localStorage.getItem('dany_plus_expiry');
+            if (!code || !expiryStr) return null;
+            const expiry = parseInt(expiryStr, 10);
+            if (Date.now() >= expiry) {
+                localStorage.removeItem('dany_plus_code');
+                localStorage.removeItem('dany_plus_expiry');
+                return null;
+            }
+            return { code: code, expiry: expiry };
+        }
+
+        function updatePlusUI() {
+            const status = getPlusStatus();
+            if (status) {
+                document.body.classList.add('plus-active');
+                document.getElementById('footerSubLabel').textContent = 'Плюс активен';
+                document.getElementById('pubsTabsWrap').classList.add('visible');
+            } else {
+                document.body.classList.remove('plus-active');
+                document.getElementById('footerSubLabel').textContent = 'Подписка';
+                document.getElementById('pubsTabsWrap').classList.remove('visible');
+                if (currentPubsTab === 'plus') {
+                    currentPubsTab = 'regular';
+                }
+            }
+            renderPublications();
+            updatePubsTabIndicator();
+            GlisseGlass.refresh();
+        }
+
+        function formatDateRu(date) {
+            const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+            return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()} года`;
+        }
+
+        function activateGiftCode(code) {
+            const entry = GIFT_CODES.find(g => g.code === code);
+            if (!entry) {
+                showGiftError('Этот подарочный код недействителен.');
+                return;
+            }
+            if (!entry.isWork) {
+                showGiftError('У этой подарочной ссылки закончились активации или она временно недействительна.');
+                return;
+            }
+            const current = getPlusStatus();
+            if (current) {
+                showAlreadyActive(current.expiry);
+                return;
+            }
+            if (localStorage.getItem('dany_plus_used_' + code) === '1') {
+                showGiftError('Этот подарочный код уже был активирован.');
+                return;
+            }
+            showActivationLoading(code, entry.days);
+        }
+
+        function showActivationLoading(code, days) {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.add('plus-theme');
+            content.innerHTML = `
+                <div class="gift-giver">
+                    <div class="gift-icon">🎁</div>
+                    <div class="gift-title">Активация подписки...</div>
+                    <div class="gift-text">Пожалуйста, подождите. Мы активируем ваш подарочный код.</div>
+                    <div style="display:flex; justify-content:center;"><div class="loader"></div></div>
+                </div>
+            `;
+            document.getElementById('modalScroll').scrollTop = 0;
+            bindModalPullables();
+            setTimeout(() => {
+                completeActivation(code, days);
+            }, 1800);
+        }
+
+        function completeActivation(code, days) {
+            const now = Date.now();
+            const expiry = now + days * 24 * 60 * 60 * 1000;
+            localStorage.setItem('dany_plus_code', code);
+            localStorage.setItem('dany_plus_expiry', String(expiry));
+            localStorage.setItem('dany_plus_used_' + code, '1');
+
+            const expiryDate = new Date(expiry);
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.add('plus-theme');
+            content.innerHTML = `
+                <div class="success-check">✓</div>
+                <div class="success-title">Подписка активирована!</div>
+                <div class="success-text">Она продлится до <b>${formatDateRu(expiryDate)}</b>.</div>
+                <div style="margin-bottom: 20px;">
+                    <div class="sub-benefits-title" style="text-align:center; margin-bottom: 12px;">Что вам доступно:</div>
+                    <div class="sub-benefit">
+                        <span class="sub-benefit-icon">✨</span>
+                        <span>Значок <b>+</b> рядом с логотипом dany.run.place</span>
+                    </div>
+                    <div class="sub-benefit">
+                        <span class="sub-benefit-icon">📖</span>
+                        <span>Публикации только для плюс-пользователей</span>
+                    </div>
+                    <div class="sub-benefit">
+                        <span class="sub-benefit-icon">🧪</span>
+                        <span>Ранний доступ к бета-функциям</span>
+                    </div>
+                </div>
+                <button class="gold-btn" onclick="goToPublicationsFromModal()">Перейти к публикациям</button>
+                <button class="ghost-btn" onclick="closeModal()">Закрыть</button>
+            `;
+            document.getElementById('modalScroll').scrollTop = 0;
+            updatePlusUI();
+            bindModalPullables();
+        }
+
+        function goToPublicationsFromModal() {
+            closeModal();
+            setTimeout(() => {
+                goToSection('publications', true);
+                if (getPlusStatus()) {
+                    setTimeout(() => switchPubsTab('plus'), 400);
+                }
+            }, 300);
+        }
+
+        function showGiftError(msg) {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.add('plus-theme');
+            content.innerHTML = `
+                <div class="gift-giver">
+                    <div class="gift-icon">⚠️</div>
+                    <div class="gift-title">Не удалось активировать</div>
+                    <div class="gift-text">${msg}</div>
+                    <button class="ghost-btn" onclick="closeModal()" style="margin-top: 0;">Закрыть</button>
+                </div>
+            `;
+            document.getElementById('modalScroll').scrollTop = 0;
+            bindModalPullables();
+        }
+
+        function showAlreadyActive(expiry) {
+            const expiryDate = new Date(expiry);
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.add('plus-theme');
+            content.innerHTML = `
+                <div class="gift-giver">
+                    <div class="gift-icon">✨</div>
+                    <div class="gift-title">У вас уже есть активная подписка!</div>
+                    <div class="gift-text">Подписка действует до <b>${formatDateRu(expiryDate)}</b>. Продлить её другим подарочным кодом нельзя - дождитесь окончания текущей.</div>
+                    <button class="ghost-btn" onclick="closeModal()" style="margin-top: 0;">Закрыть</button>
+                    <div style="text-align:center; margin-top: 12px; color: var(--text-secondary); font-size: 0.82rem;">
+                        Чтобы оформить новую подписку после окончания - нажмите "Подписка" в футере сайта.
+                    </div>
+                </div>
+            `;
+            document.getElementById('modalScroll').scrollTop = 0;
+            bindModalPullables();
+        }
+
+        function openGiftModal(code) {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.add('plus-theme');
+
+            const current = getPlusStatus();
+            if (current) {
+                showAlreadyActive(current.expiry);
+                document.getElementById('modalOverlay').classList.add('active');
+                bindModalPullables();
+                return;
+            }
+
+            const entry = GIFT_CODES.find(g => g.code === code);
+            if (!entry) {
+                content.innerHTML = `
+                    <div class="gift-giver">
+                        <div class="gift-icon">❓</div>
+                        <div class="gift-title">Код недействителен</div>
+                        <div class="gift-text">Этот подарочный код не найден или уже был использован.</div>
+                        <button class="ghost-btn" onclick="closeModal()" style="margin-top: 0;">Закрыть</button>
+                    </div>
+                `;
+                document.getElementById('modalScroll').scrollTop = 0;
+                document.getElementById('modalOverlay').classList.add('active');
+                bindModalPullables();
+                return;
+            }
+
+            if (!entry.isWork) {
+                content.innerHTML = `
+                    <div class="gift-giver">
+                        <div class="gift-icon">⏸️</div>
+                        <div class="gift-title">Ссылка временно не работает</div>
+                        <div class="gift-text">У этой подарочной ссылки закончились активации или она временно недействительна.</div>
+                        <button class="ghost-btn" onclick="closeModal()" style="margin-top: 0;">Закрыть</button>
+                    </div>
+                `;
+                document.getElementById('modalScroll').scrollTop = 0;
+                document.getElementById('modalOverlay').classList.add('active');
+                bindModalPullables();
+                return;
+            }
+
+            if (localStorage.getItem('dany_plus_used_' + code) === '1') {
+                content.innerHTML = `
+                    <div class="gift-giver">
+                        <div class="gift-icon">✓</div>
+                        <div class="gift-title">Подарочный код уже активирован</div>
+                        <div class="gift-text">Этот код уже был использован. Подарочные ссылки одноразовые.</div>
+                        <button class="ghost-btn" onclick="closeModal()" style="margin-top: 0;">Закрыть</button>
+                    </div>
+                `;
+                document.getElementById('modalScroll').scrollTop = 0;
+                document.getElementById('modalOverlay').classList.add('active');
+                bindModalPullables();
+                return;
+            }
+
+            content.innerHTML = `
+                <div class="gift-giver">
+                    <div class="gift-icon">🎁</div>
+                    <div class="gift-title">Вам подарили подписку Плюс!</div>
+                    <div class="gift-text">
+                        Вам подарили подписку <b>dany.run.place+</b> сроком на <b>${entry.days} дней</b>.<br>
+                        Вы можете активировать её прямо сейчас.
+                    </div>
+                    <button class="gold-btn" onclick="activateGiftCode('${code.replace(/'/g, "\\'")}')">Активировать</button>
+                    <button class="ghost-btn" onclick="closeModal()">Отмена</button>
+                </div>
+            `;
+            document.getElementById('modalScroll').scrollTop = 0;
+            document.getElementById('modalOverlay').classList.add('active');
+            bindModalPullables();
+        }
+
+        function openSubscriptionModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.add('plus-theme');
+
+            const status = getPlusStatus();
+
+            if (status) {
+                const expiryDate = new Date(status.expiry);
+                const msLeft = status.expiry - Date.now();
+                const daysLeft = Math.max(0, Math.ceil(msLeft / (1000 * 60 * 60 * 24)));
+
+                content.innerHTML = `
+                    <h2 class="modal-title">✨ Подписка Плюс</h2>
+                    <div class="sub-status active">
+                        <div class="sub-status-icon">✅</div>
+                        <div class="sub-status-text">
+                            <div class="sub-status-title">Подписка активна</div>
+                            <div class="sub-status-desc">Осталось ${daysLeft} дн. - до ${formatDateRu(expiryDate)}</div>
+                        </div>
+                    </div>
+                    <div class="active-sub-info">
+                        <div class="sub-info-title">Ваш статус: dany.run.place+</div>
+                        <div class="sub-info-date">Подписка продлится до ${formatDateRu(expiryDate)}</div>
+                    </div>
+                    <div class="sub-benefits">
+                        <div class="sub-benefits-title">Что вам доступно:</div>
+                        <div class="sub-benefit">
+                            <span class="sub-benefit-icon">✨</span>
+                            <span>Значок <b>+</b> рядом с логотипом dany.run.place</span>
+                        </div>
+                        <div class="sub-benefit">
+                            <span class="sub-benefit-icon">📖</span>
+                            <span>Публикации только для плюс-пользователей</span>
+                        </div>
+                        <div class="sub-benefit">
+                            <span class="sub-benefit-icon">🧪</span>
+                            <span>Ранний доступ к бета-функциям</span>
+                        </div>
+                    </div>
+                    <div class="sub-warning">
+                        <span class="sub-warning-icon">⚠️</span>
+                        <span>Звёзды не возвращаются, если вы специально сбросили кэш браузера или вам просто не понравилось.</span>
+                    </div>
+                    <button class="gold-btn" onclick="goToPublicationsFromModal()" style="margin-top: 16px;">Перейти к публикациям</button>
+                    <button class="ghost-btn" onclick="closeModal()">Закрыть</button>
+                `;
+            } else {
+                content.innerHTML = `
+                    <h2 class="modal-title">✨ Подписка Плюс</h2>
+                    <div class="sub-status">
+                        <div class="sub-status-icon">🌟</div>
+                        <div class="sub-status-text">
+                            <div class="sub-status-title">У вас нет активной подписки</div>
+                            <div class="sub-status-desc">Оформите её, чтобы получить доступ к эксклюзивному контенту</div>
+                        </div>
+                    </div>
+                    <div class="sub-benefits" style="margin-bottom: 20px;">
+                        <div class="sub-benefits-title">Что даст подписка:</div>
+                        <div class="sub-benefit">
+                            <span class="sub-benefit-icon">✨</span>
+                            <span>Значок <b>+</b> рядом с логотипом dany.run.place</span>
+                        </div>
+                        <div class="sub-benefit">
+                            <span class="sub-benefit-icon">📖</span>
+                            <span>Публикации только для плюс-пользователей</span>
+                        </div>
+                        <div class="sub-benefit">
+                            <span class="sub-benefit-icon">🧪</span>
+                            <span>Ранний доступ к бета-функциям</span>
+                        </div>
+                    </div>
+                    <div class="sub-tutorial">
+                        <div class="sub-benefits-title">Как оформить подписку:</div>
+                        <div class="sub-step">
+                            <div class="sub-step-num">1</div>
+                            <div class="sub-step-text">
+                                <b>Отправьте ровно 20 звёзд</b> на это сообщение в Telegram-канале.
+                                <br><a href="${TG_CHANNEL_URL}" target="_blank" class="sub-step-btn">Перейти в канал →</a>
+                            </div>
+                        </div>
+                        <div class="sub-step">
+                            <div class="sub-step-num">2</div>
+                            <div class="sub-step-text">
+                                <b>Как только вы отправили</b> - напишите мне в ЛС.
+                                <br><a href="${TG_DM_URL}" target="_blank" class="sub-step-btn">Написать в ЛС →</a>
+                            </div>
+                        </div>
+                        <div class="sub-step">
+                            <div class="sub-step-num">3</div>
+                            <div class="sub-step-text">
+                                <b>Вам выдадут подарочную ссылку</b>. Активируйте её на сайте и обязательно отправьте скриншот того, что подписка активирована - это защита от жуликов, которые могут публиковать ссылки где угодно.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sub-warning">
+                        <span class="sub-warning-icon">⚠️</span>
+                        <span>Звёзды не возвращаются, если вы специально сбросили кэш браузера или вам просто не понравилось.</span>
+                    </div>
+                    <button class="ghost-btn" onclick="closeModal()">Закрыть</button>
+                `;
+            }
+            document.getElementById('modalScroll').scrollTop = 0;
+            document.getElementById('modalOverlay').classList.add('active');
+            bindModalPullables();
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.getElementById('modal').classList.remove('plus-theme');
+        }
+
+        function handleSubLink(e) {
+            if (e) e.preventDefault();
+            openSubscriptionModal();
+            history.replaceState(null, '', '#sub');
+        }
+
+        function handleHash() {
+            const hash = location.hash;
+            if (hash.startsWith('#giftcode=')) {
+                const code = decodeURIComponent(hash.substring('#giftcode='.length));
+                openGiftModal(code);
+            } else if (hash === '#sub') {
+                openSubscriptionModal();
+            }
+        }
+
+        function switchPubsTab(tab) {
+            if (tab === 'plus' && !getPlusStatus()) {
+                tab = 'regular';
+            }
+            currentPubsTab = tab;
+            showingAllPublications = false;
+            document.querySelectorAll('.pubs-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.tab === tab);
+            });
+            updatePubsTabIndicator();
+            renderPublications();
+        }
+
+        function updatePubsTabIndicator() {
+            const indicator = document.getElementById('pubsTabIndicator');
+            const tabsContainer = document.getElementById('pubsTabs');
+            const activeTab = tabsContainer.querySelector('.pubs-tab.active');
+
+            if (!activeTab) return;
+
+            const containerRect = tabsContainer.getBoundingClientRect();
+            const tabRect = activeTab.getBoundingClientRect();
+            const left = tabRect.left - containerRect.left;
+            const width = tabRect.width;
+
+            indicator.style.left = left + 'px';
+            indicator.style.width = width + 'px';
+
+            if (currentPubsTab === 'plus') {
+                indicator.classList.add('plus');
+            } else {
+                indicator.classList.remove('plus');
+            }
+
+            const container = document.getElementById('pubsContainer');
+            const btn = document.getElementById('showMoreBtn');
+            if (currentPubsTab === 'plus') {
+                container.classList.add('plus-mode');
+                btn.classList.add('plus-mode');
+            } else {
+                container.classList.remove('plus-mode');
+                btn.classList.remove('plus-mode');
+            }
+            GlisseGlass.updateFilter(indicator);
+        }
+
+        function getCurrentPublications() {
+            return currentPubsTab === 'plus' ? CONFIG.plusPublications : CONFIG.publications;
+        }
+
+        function formatDate(dateString) {
+            const [datePart, timePart] = dateString.split(' ');
+            const [day, month, year] = datePart.split('-');
+            const [hours, minutes] = timePart.split(':');
+            const date = new Date(year, month - 1, day);
+            const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+            return `${date.getDate()} ${months[date.getMonth()]} ${year} года в ${hours}:${minutes}`;
+        }
+
+        function renderPublications() {
+            const grid = document.getElementById('publicationsGrid');
+            grid.innerHTML = '';
+            const pubs = getCurrentPublications();
+            const isPlus = currentPubsTab === 'plus';
+            const sorted = [...pubs].sort((a, b) => {
+                const parse = d => new Date(d.split(' ')[0].split('-').reverse().join('-'));
+                return parse(b.date) - parse(a.date);
+            });
+
+            sorted.forEach((pub, i) => {
+                const card = document.createElement('div');
+                card.className = 'publication-card lg-surface' + (isPlus ? ' plus-card' : '');
+                card.dataset.lg = 'card';
+                card.dataset.lgRadius = '18';
+                card.style.animationDelay = `${i * 0.1}s`;
+                if (i >= visibleLimit && !showingAllPublications) card.classList.add('hidden');
+                card.innerHTML = `<div class="pub-title">${pub.title}</div><div class="pub-excerpt">${pub.excerpt}</div><div class="pub-date">${formatDate(pub.date)}</div>`;
+                grid.appendChild(card);
+            });
+            updateShowMoreButton();
+            observeElements();
+            GlisseGlass.refresh(grid);
+        }
+
+        function updateShowMoreButton() {
+            const btn = document.getElementById('showMoreBtn');
+            const pubs = getCurrentPublications();
+            const hidden = pubs.length - visibleLimit;
+            const countSpan = document.getElementById('hiddenCount');
+            const textSpan = document.getElementById('showMoreText');
+
+            if (hidden <= 0) { btn.style.display = 'none'; return; }
+            btn.style.display = 'inline-flex';
+            if (showingAllPublications) {
+                textSpan.textContent = 'Скрыть';
+                countSpan.style.display = 'none';
+            } else {
+                textSpan.textContent = 'Показать ещё';
+                countSpan.textContent = `(${hidden})`;
+                countSpan.style.display = 'inline';
+            }
+            GlisseGlass.updateFilter(btn);
+        }
+
+        function togglePublications() {
+            showingAllPublications = !showingAllPublications;
+            renderPublications();
+        }
+
+        function renderSocialLinks() {
+            const grid = document.getElementById('socialGrid');
+            grid.innerHTML = '';
+            CONFIG.socialLinks.forEach((link, i) => {
+                const a = document.createElement('a');
+                a.href = link.url;
+                a.className = 'social-card lg-surface';
+                a.dataset.lg = 'button';
+                a.dataset.lgRadius = '18';
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.style.animationDelay = `${i * 0.15}s`;
+                a.innerHTML = `<span class="social-icon">${link.icon}</span><span>${link.name}</span>`;
+                grid.appendChild(a);
+                GlisseGlass.attachPullable(a, { holdDelay: 140, maxPull: 110 });
+            });
+            observeElements();
+            GlisseGlass.refresh(grid);
+        }
+
+        const bgDots = [];
+
+        function createBgDots() {
+            const container = document.getElementById('bgDots');
+            for (let i = 0; i < 120; i++) {
+                const el = document.createElement('div');
+                el.className = 'bg-dot';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.top = Math.random() * 100 + '%';
+                container.appendChild(el);
+                bgDots.push({
+                    el: el,
+                    baseOpacity: 0.2 + Math.random() * 0.35,
+                    curX: 0,
+                    curY: 0,
+                    curO: 0.3,
+                    phase1: Math.random() * Math.PI * 2,
+                    phase2: Math.random() * Math.PI * 2,
+                    phase3: Math.random() * Math.PI * 2,
+                    speed1: 0.0002 + Math.random() * 0.0002,
+                    speed2: 0.00015 + Math.random() * 0.00015,
+                    speedO: 0.0002 + Math.random() * 0.0002,
+                    amp1: 7 + Math.random() * 6,
+                    amp2: 4 + Math.random() * 4
+                });
+            }
+            requestAnimationFrame(tickBgDots);
+        }
+
+        function tickBgDots(t) {
+            const k = 0.08;
+            for (let i = 0; i < bgDots.length; i++) {
+                const d = bgDots[i];
+                const targetX = Math.sin(t * d.speed1 + d.phase1) * d.amp1 + Math.sin(t * d.speed2 + d.phase2) * d.amp2;
+                const targetY = Math.cos(t * d.speed1 * 0.9 + d.phase2) * d.amp1 + Math.cos(t * d.speed2 * 1.1 + d.phase3) * d.amp2;
+                const targetO = d.baseOpacity + 0.25 * (0.5 + 0.5 * Math.sin(t * d.speedO + d.phase3));
+                d.curX += (targetX - d.curX) * k;
+                d.curY += (targetY - d.curY) * k;
+                d.curO += (targetO - d.curO) * k;
+                d.el.style.transform = 'translate3d(' + d.curX.toFixed(2) + 'px, ' + d.curY.toFixed(2) + 'px, 0)';
+                d.el.style.opacity = d.curO.toFixed(3);
+            }
+            requestAnimationFrame(tickBgDots);
+        }
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                const el = e.target;
+                if (e.isIntersecting) {
+                    clearTimeout(el.revealHideTimer);
+                    el.classList.add('animate', 'active', 'was-active');
+                    return;
+                }
+                const vh = window.innerHeight;
+                const rect = e.boundingClientRect;
+                if (rect.bottom >= 0 && rect.top <= vh + 80) return;
+                clearTimeout(el.revealHideTimer);
+                el.revealHideTimer = setTimeout(() => {
+                    el.classList.remove('animate', 'active');
+                    if (el.classList.contains('was-active')) el.classList.add('seen');
+                }, 150);
+            });
+        }, { threshold: 0 });
+
+        function observeElements() {
+            document.querySelectorAll('.reveal, .publication-card:not(.hidden), .social-card').forEach(el => revealObserver.observe(el));
+        }
+
+        const isTouch = window.matchMedia('(pointer: coarse)').matches;
+        let hoverOffState = false;
+
+        function setHoverOff(off) {
+            if (off === hoverOffState) return;
+            hoverOffState = off;
+            document.documentElement.classList.toggle('hover-off', off);
+        }
+
+        window.addEventListener('scroll', () => setHoverOff(true), { passive: true });
+        window.addEventListener('mousemove', () => {
+            if (!isTouch) setHoverOff(false);
+        }, { passive: true });
+        window.addEventListener('click', (e) => {
+            if (!isTouch) return;
+            const hoverable = e.target.closest('.publication-card, .social-card, .show-more-btn, nav a, .logo, .footer-left a, .footer-sub-btn, .pubs-tab');
+            setHoverOff(!hoverable);
+        }, { passive: true });
+
+        const sections = ['about', 'publications', 'contact'];
+        const navLinks = document.querySelectorAll('.nav-link');
+        const indicator = document.getElementById('navIndicator');
+        const nav = document.getElementById('nav');
+
+        let isAutoScrolling = false;
+        let scrollEndTimer = null;
+
+        function armScrollLock() {
+            isAutoScrolling = true;
+            clearTimeout(scrollEndTimer);
+            scrollEndTimer = setTimeout(() => {
+                isAutoScrolling = false;
+                trackScroll();
+            }, 150);
+        }
+
+        function disarmScrollLock() {
+            isAutoScrolling = false;
+            clearTimeout(scrollEndTimer);
+        }
+
+        function updateIndicator(sectionId) {
+            const activeLink = document.querySelector(`.nav-link[data-section="${sectionId}"]`);
+            if (!activeLink) return;
+            navLinks.forEach(l => l.classList.remove('active'));
+            activeLink.classList.add('active');
+            const navRect = nav.getBoundingClientRect();
+            const linkRect = activeLink.getBoundingClientRect();
+            indicator.style.left = `${linkRect.left - navRect.left}px`;
+            indicator.style.width = `${linkRect.width}px`;
+            GlisseGlass.updateFilter(indicator);
+        }
+
+        function trackScroll() {
+            if (isAutoScrolling) {
+                armScrollLock();
+                return;
+            }
+            const scrollPos = window.scrollY + window.innerHeight * 0.45;
+            let current = 'about';
+            for (let i = sections.length - 1; i >= 0; i--) {
+                const sec = document.getElementById(sections[i]);
+                if (sec && sec.offsetTop <= scrollPos) {
+                    current = sections[i];
+                    break;
+                }
+            }
+            if (current !== currentActiveSection) {
+                currentActiveSection = current;
+                updateIndicator(current);
+            }
+        }
+
+        const sectionToHash = { about: 'home', publications: 'publications', contact: 'contact' };
+
+        function goToSection(sectionId, smooth) {
+            currentActiveSection = sectionId;
+            updateIndicator(sectionId);
+            armScrollLock();
+            history.replaceState(null, '', '#' + sectionToHash[sectionId]);
+            if (sectionId === 'about') window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+            else document.getElementById(sectionId)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                goToSection(link.dataset.section, true);
+            });
+        });
+
+        document.querySelector('.logo').addEventListener('click', e => {
+            e.preventDefault();
+            goToSection('about', true);
+        });
+
+        function applyInitialHash() {
+            const hash = location.hash;
+            if (hash.startsWith('#giftcode=') || hash === '#sub') {
+                goToSection('about', false);
+                setTimeout(handleHash, 300);
+                return;
+            }
+            const sectionId = ['publications', 'contact'].includes(hash.slice(1)) ? hash.slice(1) : 'about';
+            goToSection(sectionId, false);
+        }
+
+        window.addEventListener('hashchange', handleHash);
+        window.addEventListener('scroll', trackScroll, { passive: true });
+        window.addEventListener('resize', () => {
+            updateIndicator(currentActiveSection);
+            updatePubsTabIndicator();
+        });
+        ['wheel', 'touchstart'].forEach(evt =>
+            window.addEventListener(evt, disarmScrollLock, { passive: true })
+        );
+
+        setInterval(updatePlusUI, 60000);
+
+        function init() {
+            createBgDots();
+            renderPublications();
+            renderSocialLinks();
+            updatePlusUI();
+
+            // Attach Glisse Liquid Glass interactive physics
+            GlisseGlass.refresh();
+            GlisseGlass.attachPullable(document.getElementById('logoBtn'), { holdDelay: 120, maxPull: 140, liftScale: 1.1 });
+            GlisseGlass.attachPullable(document.getElementById('showMoreBtn'), { holdDelay: 130, maxPull: 110 });
+            GlisseGlass.attachPullable(document.getElementById('footerSubBtn'), { holdDelay: 130, maxPull: 110 });
+            GlisseGlass.attachPullable(document.getElementById('modalCloseBtn'), { holdDelay: 120, maxPull: 70 });
+
+            // Nav & Pubs Tabs: hold & drag glass lens across items
+            GlisseGlass.attachPillBar(nav, '.nav-link', indicator, (picked) => {
+                goToSection(picked.dataset.section, true);
+            });
+            GlisseGlass.attachPillBar(
+                document.getElementById('pubsTabs'),
+                '.pubs-tab',
+                document.getElementById('pubsTabIndicator'),
+                (picked) => {
+                    switchPubsTab(picked.dataset.tab);
+                }
+            );
+
+            applyInitialHash();
+            setTimeout(() => {
+                updateIndicator(currentActiveSection);
+                observeElements();
+                updatePubsTabIndicator();
+                GlisseGlass.refresh();
+            }, 120);
+        }
+
+        init();
+    </script>
+</body>
+</html> 
