@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -33,22 +33,22 @@
             position: relative;
         }
 
-        /* Subtle deep dark backdrop (kept dark & calm like original) */
+        /* Subtle dark ambient light & crisp stars for card refraction */
         .bg-ambient {
             position: fixed;
             inset: 0;
             pointer-events: none;
             z-index: 0;
             background:
-                radial-gradient(ellipse 60% 40% at 18% 16%, rgba(37, 99, 235, 0.08), transparent 65%),
-                radial-gradient(ellipse 50% 40% at 82% 78%, rgba(59, 130, 246, 0.06), transparent 65%);
+                radial-gradient(ellipse 60% 40% at 18% 16%, rgba(37, 99, 235, 0.09), transparent 65%),
+                radial-gradient(ellipse 50% 40% at 82% 78%, rgba(59, 130, 246, 0.07), transparent 65%);
             transition: background 0.6s ease;
         }
 
         body.plus-active .bg-ambient {
             background:
-                radial-gradient(ellipse 60% 40% at 18% 16%, rgba(255, 140, 0, 0.08), transparent 65%),
-                radial-gradient(ellipse 50% 40% at 82% 78%, rgba(59, 130, 246, 0.06), transparent 65%);
+                radial-gradient(ellipse 60% 40% at 18% 16%, rgba(255, 140, 0, 0.09), transparent 65%),
+                radial-gradient(ellipse 50% 40% at 82% 78%, rgba(59, 130, 246, 0.07), transparent 65%);
         }
 
         #bgCanvas {
@@ -96,9 +96,7 @@
             text-shadow: 0 0 12px var(--accent-glow);
         }
 
-        .logo-white {
-            color: var(--text-primary);
-        }
+        .logo-white { color: var(--text-primary); }
 
         .logo-plus {
             display: none;
@@ -113,16 +111,14 @@
             animation: plusGlow 2.5s ease-in-out infinite;
         }
 
-        body.plus-active .logo-plus {
-            display: inline-block;
-        }
+        body.plus-active .logo-plus { display: inline-block; }
 
         @keyframes plusGlow {
             0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 140, 0, 0.6)); }
             50% { filter: drop-shadow(0 0 14px rgba(255, 200, 0, 1)); }
         }
 
-        /* Clean Liquid Glass Nav */
+        /* Nav wrapper has NO backdrop-filter so child lens bubble refracts nav links cleanly! */
         nav {
             position: relative;
             display: flex;
@@ -142,7 +138,7 @@
             padding: 9px 17px;
             border-radius: 999px;
             position: relative;
-            z-index: 2;
+            z-index: 4;
             white-space: nowrap;
             transition: color 0.2s ease;
         }
@@ -250,17 +246,21 @@
             text-align: center;
         }
 
+        /* Outer frame without backdrop-filter so cards inside refract cleanly! */
         .publications-container, .contact-container {
-            background: var(--lg-tint-card);
+            background: rgba(8, 14, 28, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
             border-radius: 26px;
             padding: 30px;
             max-width: 920px;
             margin: 0 auto 36px;
-            transition: background 0.4s ease, box-shadow 0.4s ease;
+            transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
         }
 
         .publications-container.plus-mode {
-            background: rgba(28, 18, 8, 0.42);
+            background: rgba(28, 18, 8, 0.28);
+            border-color: rgba(255, 140, 0, 0.22);
             box-shadow: 0 18px 50px rgba(255, 140, 0, 0.08);
         }
 
@@ -272,9 +272,7 @@
             max-width: 920px;
         }
 
-        .pubs-tabs-wrap.visible {
-            display: flex;
-        }
+        .pubs-tabs-wrap.visible { display: flex; }
 
         .pubs-tabs {
             position: relative;
@@ -295,13 +293,11 @@
             font-size: 0.92rem;
             cursor: pointer;
             position: relative;
-            z-index: 2;
+            z-index: 4;
             transition: color 0.22s ease;
         }
 
-        .pubs-tab.active {
-            color: #ffffff;
-        }
+        .pubs-tab.active { color: #ffffff; }
 
         .pubs-tab-indicator {
             top: 5px;
@@ -321,13 +317,10 @@
             transition: opacity 0.22s ease;
         }
 
-        .publications-grid.is-switching {
-            opacity: 0;
-        }
+        .publications-grid.is-switching { opacity: 0; }
 
-        /* Smooth non-jittery publication card animations */
         .publication-card, .social-card {
-            background: rgba(12, 20, 40, 0.40);
+            background: rgba(12, 20, 40, 0.32);
             border-radius: 18px;
             padding: 24px;
             display: flex;
@@ -350,7 +343,7 @@
         }
 
         .publication-card.plus-card {
-            background: rgba(30, 20, 10, 0.42);
+            background: rgba(30, 20, 10, 0.36);
         }
 
         .publication-card.plus-card .pub-date {
@@ -358,9 +351,7 @@
             border-top-color: rgba(255, 140, 0, 0.16);
         }
 
-        .publication-card.plus-card .pub-title::before {
-            content: '✨ ';
-        }
+        .publication-card.plus-card .pub-title::before { content: '✨ '; }
 
         .social-card {
             flex-direction: row;
@@ -463,7 +454,6 @@
             color: #ffffff;
         }
 
-        /* Smooth Reveal without flicker */
         .reveal {
             opacity: 0;
             transform: translate3d(0, 26px, 0);
@@ -476,16 +466,16 @@
         }
 
         .publication-card.is-revealed:hover {
-            background: rgba(20, 34, 68, 0.52);
+            background: rgba(20, 34, 68, 0.46);
             transform: translate3d(0, -4px, 0);
         }
 
         .publication-card.plus-card.is-revealed:hover {
-            background: rgba(45, 28, 12, 0.55);
+            background: rgba(45, 28, 12, 0.48);
         }
 
         .social-card.is-revealed:hover {
-            background: rgba(22, 38, 76, 0.52);
+            background: rgba(22, 38, 76, 0.48);
         }
 
         .footer-left a:hover { opacity: 0.8; }
@@ -494,21 +484,19 @@
         html.hover-off .logo:hover { background: var(--lg-tint-btn); }
         html.hover-off nav a:hover { color: var(--text-secondary); }
         html.hover-off nav a.active:hover { color: #ffffff; }
-        html.hover-off .publication-card.is-revealed:hover { background: rgba(12, 20, 40, 0.40); transform: translate3d(0, 0, 0); }
-        html.hover-off .publication-card.plus-card.is-revealed:hover { background: rgba(30, 20, 10, 0.42); }
+        html.hover-off .publication-card.is-revealed:hover { background: rgba(12, 20, 40, 0.32); transform: translate3d(0, 0, 0); }
+        html.hover-off .publication-card.plus-card.is-revealed:hover { background: rgba(30, 20, 10, 0.36); }
         html.hover-off .show-more-btn:hover { background: var(--lg-tint-btn); color: #93c5fd; }
         html.hover-off .show-more-btn.plus-mode:hover { background: rgba(34, 22, 10, 0.45); color: #ffcc66; }
-        html.hover-off .social-card.is-revealed:hover { background: rgba(12, 20, 40, 0.40); }
+        html.hover-off .social-card.is-revealed:hover { background: rgba(12, 20, 40, 0.32); }
         html.hover-off .footer-left a:hover { opacity: 1; }
         html.hover-off .footer-sub-btn:hover { background: rgba(34, 22, 10, 0.45); color: #ffd180; }
 
-        /* Modals */
+        /* Modals — NO backdrop-filter on overlay/modal wrapper so inner buttons & close refract cleanly! */
         .modal-overlay {
             position: fixed;
             inset: 0;
             background: rgba(4, 7, 15, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
             z-index: 2000;
             display: none;
             align-items: center;
@@ -532,7 +520,6 @@
         }
 
         .modal {
-            background: rgba(10, 16, 32, 0.68);
             border-radius: 26px;
             padding: 30px;
             max-width: 520px;
@@ -544,12 +531,18 @@
             flex-direction: column;
         }
 
-        .modal.plus-theme {
+        .lg-modal-bg {
+            background: rgba(10, 16, 32, 0.74);
+        }
+
+        .modal.plus-theme .lg-modal-bg {
             --lg-rim-b: rgba(255, 204, 0, 0.16);
             --lg-rim-c: rgba(255, 140, 0, 0.38);
         }
 
         .modal-scroll {
+            position: relative;
+            z-index: 4;
             overflow-y: auto;
             flex: 1 1 auto;
             min-height: 0;
@@ -562,7 +555,7 @@
             width: 36px;
             height: 36px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.10);
             border: none;
             color: var(--text-primary);
             font-size: 1.1rem;
@@ -570,10 +563,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 10;
+            z-index: 20 !important;
         }
 
-        .modal-close:hover { background: rgba(255, 255, 255, 0.16); }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.20); }
 
         .modal-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; padding-right: 40px; }
 
@@ -833,7 +826,8 @@
             </span>
         </a>
 
-        <nav id="nav" class="lg-surface lg-plus-reactive" data-lg="bar" data-lg-radius="999">
+        <nav id="nav" class="lg-plus-reactive">
+            <div class="lg-bar-bg lg-surface" data-lg="bar" data-lg-radius="999"></div>
             <div class="nav-indicator lg-lens-pill" id="navIndicator" data-lg="lens" data-lg-radius="999"></div>
             <a href="#home" class="nav-link active" data-section="about">Главная</a>
             <a href="#publications" class="nav-link" data-section="publications">Публикации</a>
@@ -853,13 +847,14 @@
         <section id="publications">
             <h2 class="section-title reveal">Публикации</h2>
             <div class="pubs-tabs-wrap" id="pubsTabsWrap">
-                <div class="pubs-tabs lg-surface" id="pubsTabs" data-lg="bar" data-lg-radius="999">
+                <div class="pubs-tabs" id="pubsTabs">
+                    <div class="lg-bar-bg lg-surface" data-lg="bar" data-lg-radius="999"></div>
                     <div class="pubs-tab-indicator lg-lens-pill" id="pubsTabIndicator" data-lg="lens" data-lg-radius="999"></div>
                     <button class="pubs-tab active" data-tab="regular" onclick="switchPubsTab('regular')">Обычные</button>
                     <button class="pubs-tab" data-tab="plus" onclick="switchPubsTab('plus')">Плюс</button>
                 </div>
             </div>
-            <div class="publications-container lg-surface reveal" id="pubsContainer" data-lg="card" data-lg-radius="26">
+            <div class="publications-container reveal" id="pubsContainer">
                 <div class="publications-grid" id="publicationsGrid"></div>
             </div>
             <button class="show-more-btn lg-surface reveal" id="showMoreBtn" data-lg="button" data-lg-radius="999" onclick="togglePublications()">
@@ -870,7 +865,7 @@
 
         <section id="contact">
             <h2 class="section-title reveal">Связь</h2>
-            <div class="contact-container lg-surface reveal" data-lg="card" data-lg-radius="26">
+            <div class="contact-container reveal">
                 <div class="social-grid" id="socialGrid"></div>
             </div>
         </section>
@@ -888,8 +883,9 @@
     </footer>
 
     <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
-        <div class="modal lg-surface" id="modal" data-lg="card" data-lg-radius="26">
-            <button class="modal-close lg-surface" id="modalCloseBtn" data-lg="button" data-lg-radius="999" onclick="closeModal()">✕</button>
+        <div class="modal" id="modal">
+            <div class="lg-modal-bg lg-surface" data-lg="card" data-lg-radius="26"></div>
+            <button class="modal-close lg-surface" id="modalCloseBtn" data-lg="button" data-lg-radius="999" onclick="closeModal()" aria-label="Закрыть"><span>✕</span></button>
             <div class="modal-scroll" id="modalScroll">
                 <div id="modalContent"></div>
             </div>
@@ -939,7 +935,7 @@
                     btn.dataset.lg = 'button';
                     btn.dataset.lgRadius = '999';
                 }
-                GlisseGlass.attachPullable(btn, { holdDelay: 110 });
+                GlisseGlass.attachPullable(btn, { holdDelay: 100 });
             });
             GlisseGlass.refresh(document.getElementById('modalOverlay'));
         }
@@ -1384,7 +1380,6 @@
             GlisseGlass.updateFilter(btn);
         }
 
-        /* Smoothly reveal/hide extra cards WITHOUT clearing and blinking the first 3 cards! */
         function togglePublications() {
             showingAllPublications = !showingAllPublications;
             const cards = [...document.querySelectorAll('#publicationsGrid .publication-card')];
@@ -1421,13 +1416,12 @@
                 a.style.transitionDelay = `${i * 80}ms`;
                 a.innerHTML = `<span class="social-icon">${link.icon}</span><span>${link.name}</span>`;
                 grid.appendChild(a);
-                GlisseGlass.attachPullable(a, { holdDelay: 110 });
+                GlisseGlass.attachPullable(a, { holdDelay: 100 });
             });
             observeElements();
             GlisseGlass.refresh(grid);
         }
 
-        /* Smooth single-Canvas starfield (zero DOM layout overhead!) */
         function initBgCanvas() {
             const canvas = document.getElementById('bgCanvas');
             const ctx = canvas.getContext('2d');
@@ -1450,8 +1444,8 @@
                 dots.push({
                     x: Math.random(),
                     y: Math.random(),
-                    r: 1.1 + Math.random() * 1.1,
-                    baseO: 0.14 + Math.random() * 0.28,
+                    r: 1.2 + Math.random() * 1.2,
+                    baseO: 0.16 + Math.random() * 0.28,
                     p1: Math.random() * Math.PI * 2,
                     p2: Math.random() * Math.PI * 2,
                     p3: Math.random() * Math.PI * 2,
@@ -1483,7 +1477,6 @@
             requestAnimationFrame(draw);
         }
 
-        /* Smooth one-way IntersectionObserver without jittery out-flickers */
         const revealObserver = new IntersectionObserver((entries) => {
             entries.forEach(e => {
                 if (e.isIntersecting) {
@@ -1624,14 +1617,18 @@
             renderSocialLinks();
             updatePlusUI();
 
-            // Liquid Glass filters & in-place elastic stretching
             GlisseGlass.refresh();
             GlisseGlass.attachPullable(document.getElementById('logoBtn'), { holdDelay: 100 });
-            GlisseGlass.attachPullable(document.getElementById('showMoreBtn'), { holdDelay: 110 });
-            GlisseGlass.attachPullable(document.getElementById('footerSubBtn'), { holdDelay: 110 });
-            GlisseGlass.attachPullable(document.getElementById('modalCloseBtn'), { holdDelay: 100, maxAnchorShift: 4 });
+            GlisseGlass.attachPullable(document.getElementById('showMoreBtn'), { holdDelay: 100 });
+            GlisseGlass.attachPullable(document.getElementById('footerSubBtn'), { holdDelay: 100 });
+            GlisseGlass.attachPullable(document.getElementById('modalCloseBtn'), {
+                holdDelay: 95,
+                maxAnchorShift: 7,
+                maxStretchX: 0.22,
+                maxStretchY: 0.22,
+                pullRange: 60
+            });
 
-            // Real-time morphing pill bars
             GlisseGlass.attachPillBar(nav, '.nav-link', indicator, (picked) => {
                 goToSection(picked.dataset.section, true);
             });
