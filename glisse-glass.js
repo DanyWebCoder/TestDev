@@ -144,7 +144,7 @@
     } else if (kind === "lens") {
       scale = 36;
       blur = 0.2;
-      bezel = Math.min(h * 0.48, 17);
+      bezel = Math.min(h * 0.48, 9);
       dome = 0.04;
       rimPower = 1.45;
       sat = 1.08;
