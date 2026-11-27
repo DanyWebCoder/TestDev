@@ -1,11 +1,12 @@
 /* ==========================================================================
-   Glisse Glass — Edge-Refractive Liquid Glass & Elastic Stretch Engine
+   Glisse Glass — Non-Nested Optical Refraction & Elastic Stretch Engine
    ========================================================================== */
 (function (global) {
   const supportsBackdropSvg =
     /\b(Chrome|Edg|Chromium)\//.test(navigator.userAgent) &&
     !/\b(CriOS|FxiOS)\b/.test(navigator.userAgent);
 
+  const XLINK_NS = "http://www.w3.org/1999/xlink";
   let svgContainer = null;
   let svgDefs = null;
   let filterSeq = 0;
@@ -18,7 +19,7 @@
     svgContainer.setAttribute("height", "0");
     svgContainer.setAttribute("aria-hidden", "true");
     svgContainer.style.cssText =
-      "position:fixed;inset:0;width:0;height:0;pointer-events:none;opacity:0;";
+      "position:fixed;top:0;left:0;width:0;height:0;pointer-events:none;overflow:hidden;";
     svgDefs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
     svgContainer.appendChild(svgDefs);
     document.body.appendChild(svgContainer);
@@ -77,7 +78,7 @@
           const cx = px / (cw / 2);
           const cy = py / (ch / 2);
 
-          const edgeFade = Math.min(1, depth / 1.2);
+          const edgeFade = Math.min(1, depth / 1.1);
           dx = (-nx * rimMag - cx * dome) * edgeFade;
           dy = (-ny * rimMag - cy * dome) * edgeFade;
 
@@ -113,119 +114,130 @@
       el.classList.contains("is-lifted") ||
       (el.parentElement && el.parentElement.classList.contains("is-pill-lifted"));
 
+    // Resting lens pill uses simple CSS tint so navbar text stays crisp;
+    // when lifted, it turns into an active SVG rim-refraction droplet!
+    if (kind === "lens" && !isLifted) {
+      el.style.backdropFilter = "none";
+      el.style.webkitBackdropFilter = "none";
+      el.dataset.lgSig = "resting-lens";
+      return;
+    }
+
     const radius = parseFloat(el.dataset.lgRadius || "24");
 
-    let scale = 20;
-    let blur = 2.0;
-    let bezel = 14;
+    let scale = 36;
+    let blur = 1.5;
+    let bezel = 16;
     let dome = 0.08;
-    let rimPower = 1.65;
+    let rimPower = 1.7;
     let sat = 1.10;
 
     if (kind === "logo") {
-      // Clean rim refraction bending page text under the logo like a glass droplet
-      scale = isLifted ? 26 : 20;
-      blur = isLifted ? 0.5 : 0.7;
-      bezel = Math.min(h * 0.44, 15);
-      dome = isLifted ? 0.14 : 0.09;
-      rimPower = 1.7;
+      scale = isLifted ? 44 : 36;
+      blur = 0.4;
+      bezel = Math.min(h * 0.46, 16);
+      dome = isLifted ? 0.14 : 0.08;
+      rimPower = 1.75;
       sat = 1.10;
     } else if (kind === "bar") {
-      // Slightly gentler distortion on navbar
-      scale = 16;
-      blur = 0.85;
-      bezel = Math.min(h * 0.36, 12);
+      // Gentle crisp distortion on navbar bar
+      scale = 30;
+      blur = 0.6;
+      bezel = Math.min(h * 0.40, 14);
       dome = 0.05;
       rimPower = 1.85;
       sat = 1.09;
     } else if (kind === "lens") {
-      // Crystal bubble over nav text: pure clean center, subtle refraction strictly along its inner rim!
-      scale = isLifted ? 15 : 10;
-      blur = isLifted ? 0.25 : 1.0;
-      bezel = isLifted ? Math.min(h * 0.26, 9) : 7;
+      // Lifted bubble over nav links: clean flat center, crisp rim bending along edges!
+      scale = 42;
+      blur = 0;
+      bezel = Math.min(h * 0.30, 11);
       dome = 0;
-      rimPower = 2.0;
+      rimPower = 1.9;
       sat = 1.08;
     } else if (kind === "button") {
-      scale = isLifted ? 26 : 19;
-      blur = isLifted ? 0.55 : 1.35;
-      bezel = Math.min(h * 0.40, 14);
-      dome = isLifted ? 0.14 : 0.07;
-      rimPower = 1.75;
+      scale = isLifted ? 44 : 32;
+      blur = isLifted ? 0.35 : 1.0;
+      bezel = Math.min(h * 0.42, 15);
+      dome = isLifted ? 0.14 : 0.06;
+      rimPower = 1.8;
       sat = 1.10;
     } else if (kind === "card") {
-      scale = 20;
-      blur = 3.8;
-      bezel = 18;
+      scale = 44;
+      blur = 2.0;
+      bezel = 22;
       dome = 0.04;
       rimPower = 1.7;
       sat = 1.08;
     }
 
-    const qw = Math.round(w / 3) * 3;
+    const qw = Math.round(w / 4) * 4;
     const qh = Math.round(h / 2) * 2;
     const sig = `${qw}x${qh}:${scale}:${blur}:${bezel}:${isLifted ? 1 : 0}`;
     if (el.dataset.lgSig === sig) return;
     el.dataset.lgSig = sig;
 
-    let filterId = el.dataset.lgFilterId;
-    let filterEl = filterId ? document.getElementById(filterId) : null;
+    const oldFilterId = el.dataset.lgFilterId;
+    const newFilterId = `glisse-f-${++filterSeq}`;
+    el.dataset.lgFilterId = newFilterId;
 
-    if (!filterEl) {
-      filterId = `glisse-f-${++filterSeq}`;
-      el.dataset.lgFilterId = filterId;
-      filterEl = document.createElementNS("http://www.w3.org/2000/svg", "filter");
-      filterEl.setAttribute("id", filterId);
-      filterEl.setAttribute("filterUnits", "userSpaceOnUse");
-      filterEl.setAttribute("primitiveUnits", "userSpaceOnUse");
-      filterEl.setAttribute("color-interpolation-filters", "sRGB");
-
-      const feImg = document.createElementNS("http://www.w3.org/2000/svg", "feImage");
-      feImg.setAttribute("x", "0");
-      feImg.setAttribute("y", "0");
-      feImg.setAttribute("preserveAspectRatio", "none");
-      feImg.setAttribute("result", "disp");
-
-      const feDisp = document.createElementNS("http://www.w3.org/2000/svg", "feDisplacementMap");
-      feDisp.setAttribute("in", "SourceGraphic");
-      feDisp.setAttribute("in2", "disp");
-      feDisp.setAttribute("xChannelSelector", "R");
-      feDisp.setAttribute("yChannelSelector", "G");
-      feDisp.setAttribute("result", "refracted");
-
-      const feBlur = document.createElementNS("http://www.w3.org/2000/svg", "feGaussianBlur");
-      feBlur.setAttribute("in", "refracted");
-      feBlur.setAttribute("edgeMode", "duplicate");
-      feBlur.setAttribute("result", "blurred");
-
-      const feSat = document.createElementNS("http://www.w3.org/2000/svg", "feColorMatrix");
-      feSat.setAttribute("in", "blurred");
-      feSat.setAttribute("type", "saturate");
-
-      filterEl.appendChild(feImg);
-      filterEl.appendChild(feDisp);
-      filterEl.appendChild(feBlur);
-      filterEl.appendChild(feSat);
-      svgDefs.appendChild(filterEl);
-    }
-
+    const filterEl = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+    filterEl.setAttribute("id", newFilterId);
     filterEl.setAttribute("x", "0");
     filterEl.setAttribute("y", "0");
     filterEl.setAttribute("width", String(w));
     filterEl.setAttribute("height", String(h));
+    filterEl.setAttribute("filterUnits", "userSpaceOnUse");
+    filterEl.setAttribute("color-interpolation-filters", "sRGB");
 
-    const [feImg, feDisp, feBlur, feSat] = filterEl.children;
+    let inputRef = "SourceGraphic";
+    if (blur > 0.05) {
+      const feBlur = document.createElementNS("http://www.w3.org/2000/svg", "feGaussianBlur");
+      feBlur.setAttribute("in", "SourceGraphic");
+      feBlur.setAttribute("stdDeviation", String(blur));
+      feBlur.setAttribute("result", "soft");
+      filterEl.appendChild(feBlur);
+      inputRef = "soft";
+    }
+
     const png = buildDisplacementPng(w, h, radius, bezel, dome, rimPower);
-
+    const feImg = document.createElementNS("http://www.w3.org/2000/svg", "feImage");
+    feImg.setAttribute("x", "0");
+    feImg.setAttribute("y", "0");
     feImg.setAttribute("width", String(w));
     feImg.setAttribute("height", String(h));
+    feImg.setAttribute("preserveAspectRatio", "none");
     feImg.setAttribute("href", png);
+    feImg.setAttributeNS(XLINK_NS, "xlink:href", png);
+    feImg.setAttribute("result", "map");
+
+    const feDisp = document.createElementNS("http://www.w3.org/2000/svg", "feDisplacementMap");
+    feDisp.setAttribute("in", inputRef);
+    feDisp.setAttribute("in2", "map");
     feDisp.setAttribute("scale", String(scale));
-    feBlur.setAttribute("stdDeviation", String(blur));
+    feDisp.setAttribute("xChannelSelector", "R");
+    feDisp.setAttribute("yChannelSelector", "G");
+    feDisp.setAttribute("result", "disp");
+
+    const feSat = document.createElementNS("http://www.w3.org/2000/svg", "feColorMatrix");
+    feSat.setAttribute("in", "disp");
+    feSat.setAttribute("type", "saturate");
     feSat.setAttribute("values", String(sat));
 
-    el.style.backdropFilter = `url(#${filterId})`;
-    el.style.webkitBackdropFilter = `url(#${filterId})`;
+    filterEl.appendChild(feImg);
+    filterEl.appendChild(feDisp);
+    filterEl.appendChild(feSat);
+    svgDefs.appendChild(filterEl);
+
+    el.style.backdropFilter = `url(#${newFilterId})`;
+    el.style.webkitBackdropFilter = `url(#${newFilterId})`;
+
+    if (oldFilterId) {
+      requestAnimationFrame(() => {
+        const oldEl = document.getElementById(oldFilterId);
+        if (oldEl) oldEl.remove();
+      });
+    }
   }
 
   function cleanupOrphanFilters() {
@@ -257,7 +269,6 @@
 
   /**
    * In-place elastic stretchable Liquid Glass button / logo / modal close.
-   * Stays stretched infinitely within limits until pointer is actually released!
    */
   function attachPullable(el, options = {}) {
     if (!el || el.dataset.lgPullBound) return;
