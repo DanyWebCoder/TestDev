@@ -1,6 +1,3 @@
-/* ==========================================================================
-   Glisse Glass — Non-Nested Optical Refraction & Elastic Stretch Engine
-   ========================================================================== */
 (function (global) {
   const supportsBackdropSvg =
     /\b(Chrome|Edg|Chromium)\//.test(navigator.userAgent) &&
@@ -114,8 +111,6 @@
       el.classList.contains("is-lifted") ||
       (el.parentElement && el.parentElement.classList.contains("is-pill-lifted"));
 
-    // Resting lens pill uses simple CSS tint so navbar text stays crisp;
-    // when lifted, it turns into an active SVG rim-refraction droplet!
     if (kind === "lens" && !isLifted) {
       el.style.backdropFilter = "none";
       el.style.webkitBackdropFilter = "none";
@@ -125,46 +120,44 @@
 
     const radius = parseFloat(el.dataset.lgRadius || "24");
 
-    let scale = 36;
-    let blur = 1.5;
+    let scale = 34;
+    let blur = 1.4;
     let bezel = 16;
     let dome = 0.08;
     let rimPower = 1.7;
     let sat = 1.10;
 
     if (kind === "logo") {
-      scale = isLifted ? 44 : 36;
-      blur = 0.4;
-      bezel = Math.min(h * 0.46, 16);
+      scale = isLifted ? 42 : 34;
+      blur = 0.35;
+      bezel = Math.min(h * 0.46, 17);
       dome = isLifted ? 0.14 : 0.08;
-      rimPower = 1.75;
+      rimPower = 1.6;
       sat = 1.10;
     } else if (kind === "bar") {
-      // Gentle crisp distortion on navbar bar
-      scale = 30;
-      blur = 0.6;
-      bezel = Math.min(h * 0.40, 14);
+      scale = 28;
+      blur = 0.55;
+      bezel = Math.min(h * 0.42, 15);
       dome = 0.05;
-      rimPower = 1.85;
+      rimPower = 1.75;
       sat = 1.09;
     } else if (kind === "lens") {
-      // Lifted bubble over nav links: clean flat center, crisp rim bending along edges!
-      scale = 42;
-      blur = 0;
-      bezel = Math.min(h * 0.30, 11);
-      dome = 0;
-      rimPower = 1.9;
+      scale = 36;
+      blur = 0.2;
+      bezel = Math.min(h * 0.48, 17);
+      dome = 0.04;
+      rimPower = 1.45;
       sat = 1.08;
     } else if (kind === "button") {
-      scale = isLifted ? 44 : 32;
-      blur = isLifted ? 0.35 : 1.0;
-      bezel = Math.min(h * 0.42, 15);
+      scale = isLifted ? 42 : 30;
+      blur = isLifted ? 0.35 : 0.9;
+      bezel = Math.min(h * 0.44, 16);
       dome = isLifted ? 0.14 : 0.06;
-      rimPower = 1.8;
+      rimPower = 1.7;
       sat = 1.10;
     } else if (kind === "card") {
-      scale = 44;
-      blur = 2.0;
+      scale = 42;
+      blur = 1.8;
       bezel = 22;
       dome = 0.04;
       rimPower = 1.7;
@@ -267,9 +260,6 @@
     });
   }
 
-  /**
-   * In-place elastic stretchable Liquid Glass button / logo / modal close.
-   */
   function attachPullable(el, options = {}) {
     if (!el || el.dataset.lgPullBound) return;
     el.dataset.lgPullBound = "1";
@@ -283,8 +273,9 @@
 
     const holdDelay = options.holdDelay ?? 100;
     const maxAnchorShift = options.maxAnchorShift ?? 7;
-    const maxStretchX = options.maxStretchX ?? 0.16;
+    const maxStretchX = options.maxStretchX ?? 0.15;
     const maxStretchY = options.maxStretchY ?? 0.14;
+    const baseScale = options.baseScale ?? 1.035;
     const pullRange = options.pullRange ?? 75;
 
     let suppressClickUntil = 0;
@@ -332,8 +323,8 @@
 
         const ax = Math.abs(nx);
         const ay = Math.abs(ny);
-        const sx = 1.04 + ax * maxStretchX - ay * 0.025;
-        const sy = 1.04 + ay * maxStretchY - ax * 0.025;
+        const sx = baseScale + ax * maxStretchX - ay * 0.02;
+        const sy = baseScale + ay * maxStretchY - ax * 0.02;
 
         el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
         el.style.setProperty("--lg-pull", p.toFixed(3));
@@ -421,9 +412,6 @@
     });
   }
 
-  /**
-   * Real-time width-following & lifting Liquid Glass pill bar (Nav & Tabs).
-   */
   function attachPillBar(container, itemSelector, pillEl, onPick) {
     if (!container || !pillEl || container.dataset.lgPillBound) return;
     container.dataset.lgPillBound = "1";
