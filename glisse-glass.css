@@ -3,10 +3,10 @@
    ========================================================================== */
 
 :root {
-  --lg-tint: rgba(7, 12, 24, 0.24);
+  --lg-tint: rgba(7, 12, 24, 0.22);
   --lg-tint-card: rgba(8, 14, 28, 0.34);
   --lg-tint-btn: rgba(14, 24, 48, 0.28);
-  --lg-tint-lens: rgba(255, 255, 255, 0.09);
+  --lg-tint-lens: rgba(255, 255, 255, 0.08);
   --lg-tint-pill: rgba(59, 130, 246, 0.16);
 
   --lg-rim-a: rgba(255, 255, 255, 0.42);
@@ -51,16 +51,16 @@ body.plus-active .lg-plus-reactive,
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
-  z-index: 6;
+  z-index: 8;
 }
 
-/* Keep inner text crisp above specular/glow overlays */
-.lg-surface > * {
+/* All labels/links stay strictly ABOVE any glass lens so text on top never warps */
+.lg-surface > *:not(.lg-lens-pill) {
   position: relative;
-  z-index: 2;
+  z-index: 5;
 }
 
-/* Sliding / Real-time Morphing Pill Indicator (Nav & Tabs) */
+/* Sliding / Real-time Width-Adapting Pill Indicator (Nav & Tabs) */
 .lg-lens-pill {
   position: absolute !important;
   z-index: 1 !important;
@@ -71,7 +71,7 @@ body.plus-active .lg-plus-reactive,
   pointer-events: none;
   transition:
     left 0.42s cubic-bezier(0.22, 1.18, 0.36, 1),
-    width 0.38s cubic-bezier(0.22, 1.18, 0.36, 1),
+    width 0.34s cubic-bezier(0.22, 1.18, 0.36, 1),
     transform 0.28s cubic-bezier(0.22, 1.3, 0.36, 1),
     background 0.22s ease,
     box-shadow 0.22s ease;
@@ -95,26 +95,32 @@ body.plus-active .lg-plus-reactive,
   pointer-events: none;
 }
 
-/* During active drag in nav/tabs: instant left & width tracking in real time */
+/* During hold/drag in nav: stays BELOW text (z-index: 1), left follows pointer, width follows hovered tab! */
 .is-pill-lifted .lg-lens-pill {
-  transform: scale(1.11);
+  transform: scale(1.10);
   background: rgba(255, 255, 255, 0.14) !important;
   box-shadow: var(--lg-shadow-lifted) !important;
-  z-index: 4 !important;
+  z-index: 1 !important;
   transition:
+    width 0.24s cubic-bezier(0.22, 1.25, 0.36, 1),
     transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1),
     background 0.16s ease,
     box-shadow 0.16s ease;
 }
 
 /* In-place Elastic Stretchable Buttons & Logo */
+.lg-pullable,
+.lg-pullable * {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
 .lg-pullable {
   --lg-pull: 0;
   --lg-glow-x: 50%;
   --lg-glow-y: 50%;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-user-drag: none;
   touch-action: none;
   will-change: transform;
   transition:
@@ -137,8 +143,7 @@ body.plus-active .lg-plus-reactive,
       rgba(255, 255, 255, calc(var(--lg-pull) * 0.05)) 100%
     );
   pointer-events: none;
-  z-index: 1;
-  transition: opacity 0.2s ease;
+  z-index: 2;
 }
 
 .lg-pullable.is-pressing:not(.is-lifted) {
