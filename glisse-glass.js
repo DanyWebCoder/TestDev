@@ -142,7 +142,7 @@
       rimPower = 1.75;
       sat = 1.09;
     } else if (kind === "lens") {
-      scale = 36;
+      scale = 18;
       blur = 0.2;
       bezel = Math.min(h * 0.48, 9);
       dome = 0.04;
