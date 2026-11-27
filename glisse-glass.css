@@ -54,7 +54,7 @@ body.plus-active .lg-plus-reactive,
   z-index: 8;
 }
 
-/* All labels/links stay strictly ABOVE any glass lens so text on top never warps */
+/* Text & icons always stay strictly ABOVE glass lenses */
 .lg-surface > *:not(.lg-lens-pill) {
   position: relative;
   z-index: 5;
@@ -95,10 +95,10 @@ body.plus-active .lg-plus-reactive,
   pointer-events: none;
 }
 
-/* During hold/drag in nav: stays BELOW text (z-index: 1), left follows pointer, width follows hovered tab! */
+/* Lifted bubble in navbar: stays BELOW nav text (z-index: 1), width follows hovered tab */
 .is-pill-lifted .lg-lens-pill {
   transform: scale(1.10);
-  background: rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
   box-shadow: var(--lg-shadow-lifted) !important;
   z-index: 1 !important;
   transition:
@@ -108,7 +108,7 @@ body.plus-active .lg-plus-reactive,
     box-shadow 0.16s ease;
 }
 
-/* In-place Elastic Stretchable Buttons & Logo */
+/* In-place Elastic Stretchable Buttons, Logo & Modal Close */
 .lg-pullable,
 .lg-pullable * {
   -webkit-touch-callout: none;
@@ -129,7 +129,6 @@ body.plus-active .lg-plus-reactive,
     box-shadow 0.24s ease;
 }
 
-/* Controlled white sheen overlay that grows smoothly as you stretch */
 .lg-pullable::after {
   content: "";
   position: absolute;
@@ -169,4 +168,4 @@ body.plus-active .lg-plus-reactive,
     rgba(255, 255, 255, calc(0.14 + var(--lg-pull) * 0.16)) 46%,
     rgba(255, 255, 255, calc(0.38 + var(--lg-pull) * 0.32)) 100%
   );
-} 
+}
