@@ -71,11 +71,9 @@
             ny = Math.sign(py);
           }
 
-          // Smooth wide bezel refraction so text bends cleanly inside bars/logos
           const t = Math.max(0, Math.min(1, 1 - depth / Math.max(1, bezel)));
-          const rimMag = Math.pow(t, 1.35);
+          const rimMag = Math.pow(t, 1.45);
 
-          // Gentle convex center magnification across whole pill
           const cx = px / (cw / 2);
           const cy = py / (ch / 2);
 
@@ -117,40 +115,47 @@
 
     const radius = parseFloat(el.dataset.lgRadius || "24");
 
-    let scale = 24;
+    let scale = 22;
     let blur = 2.0;
     let bezel = 18;
     let dome = 0.16;
-    let sat = 1.12;
+    let sat = 1.10;
 
-    if (kind === "logo" || kind === "bar") {
-      // Crystal-clear Liquid Glass: minimal blur so scrolled text bends visibly!
-      scale = isLifted ? 36 : 30;
-      blur = isLifted ? 0.55 : 1.05;
-      bezel = Math.min(h * 0.48, 22);
-      dome = isLifted ? 0.30 : 0.20;
+    if (kind === "logo") {
+      // Bubble lens refraction of page text underneath, crisp logo text above
+      scale = isLifted ? 32 : 26;
+      blur = isLifted ? 0.55 : 0.75;
+      bezel = Math.min(h * 0.48, 20);
+      dome = isLifted ? 0.36 : 0.28;
+      sat = 1.12;
+    } else if (kind === "bar") {
+      // Slightly gentler bubble lens distortion on navbar
+      scale = 20;
+      blur = 0.9;
+      bezel = Math.min(h * 0.46, 18);
+      dome = 0.22;
+      sat = 1.10;
+    } else if (kind === "lens") {
+      // Lifted bubble inside navbar: bends backdrop underneath without warping nav links above
+      scale = isLifted ? 28 : 16;
+      blur = isLifted ? 0.45 : 1.0;
+      bezel = Math.min(h * 0.48, 18);
+      dome = isLifted ? 0.34 : 0.16;
       sat = 1.12;
     } else if (kind === "button") {
-      scale = isLifted ? 34 : 24;
-      blur = isLifted ? 0.6 : 1.6;
+      scale = isLifted ? 32 : 22;
+      blur = isLifted ? 0.55 : 1.4;
       bezel = Math.min(h * 0.46, 18);
-      dome = isLifted ? 0.28 : 0.15;
-      sat = 1.12;
-    } else if (kind === "lens") {
-      scale = isLifted ? 32 : 20;
-      blur = isLifted ? 0.45 : 1.1;
-      bezel = Math.min(h * 0.48, 18);
       dome = isLifted ? 0.34 : 0.18;
-      sat = 1.14;
+      sat = 1.10;
     } else if (kind === "card") {
-      scale = 24;
-      blur = 4.2;
+      scale = 22;
+      blur = 3.8;
       bezel = 20;
-      dome = 0.06;
+      dome = 0.08;
       sat = 1.08;
     }
 
-    // Quantize width slightly (3px steps) so real-time pill morphing stays 60fps
     const qw = Math.round(w / 3) * 3;
     const qh = Math.round(h / 2) * 2;
     const sig = `${qw}x${qh}:${scale}:${blur}:${isLifted ? 1 : 0}`;
@@ -217,25 +222,26 @@
 
   /**
    * In-place elastic stretchable Liquid Glass button / logo.
-   * Anchors element in its spot, stretches toward pull direction,
-   * and smoothly brightens with clean white glass sheen as pull grows.
+   * Holds indefinitely without resetting until pointer is actually released!
    */
   function attachPullable(el, options = {}) {
     if (!el || el.dataset.lgPullBound) return;
     el.dataset.lgPullBound = "1";
     el.classList.add("lg-pullable");
     el.setAttribute("draggable", "false");
+    el.querySelectorAll("*").forEach((ch) => ch.setAttribute("draggable", "false"));
 
-    // Prevent native HTML5 link-drag from cancelling pointer drag!
     el.addEventListener("dragstart", (e) => e.preventDefault());
+    el.addEventListener("selectstart", (e) => e.preventDefault());
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
 
     const holdDelay = options.holdDelay ?? 110;
     const maxAnchorShift = options.maxAnchorShift ?? 7;
-    const maxStretchX = options.maxStretchX ?? 0.14;
-    const maxStretchY = options.maxStretchY ?? 0.12;
-    const pullRange = options.pullRange ?? 85;
+    const maxStretchX = options.maxStretchX ?? 0.15;
+    const maxStretchY = options.maxStretchY ?? 0.13;
 
     let suppressClickUntil = 0;
+    let activePointerId = null;
 
     el.addEventListener(
       "click",
@@ -250,12 +256,19 @@
 
     el.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (activePointerId !== null) return;
 
+      // Prevent native mouse focus/selection/link-drag behaviors without blocking tap clicks
+      if (e.pointerType === "mouse") e.preventDefault();
+
+      const pointerId = e.pointerId;
+      activePointerId = pointerId;
       const startX = e.clientX;
       const startY = e.clientY;
       const startTime = performance.now();
-      const pointerId = e.pointerId;
 
+      let lastDx = 0;
+      let lastDy = 0;
       let lifted = false;
       let stretched = false;
       let finished = false;
@@ -265,20 +278,18 @@
 
       function applyStretch(dx, dy) {
         const dist = Math.hypot(dx, dy);
-        // Normalized pull strength 0..1 (base 0.22 on hold, smoothly up to 1.0)
-        const p = Math.min(1, 0.22 + (dist / pullRange) * 0.78);
-        const nx = Math.tanh(dx / 55);
+        // Smooth asymptotic whiteness & stretch within natural limits
+        const p = Math.min(1, 0.22 + (1 - Math.exp(-dist / 75)) * 0.78);
+        const nx = Math.tanh(dx / 65);
         const ny = Math.tanh(dy / 55);
 
-        // Stay anchored in place (tiny 0..7px lean toward pull side)
         const tx = nx * maxAnchorShift;
         const ty = ny * (maxAnchorShift * 0.75);
 
-        // Elastic volume-preserving stretch along drag axes
         const ax = Math.abs(nx);
         const ay = Math.abs(ny);
-        const sx = 1.03 + ax * maxStretchX - ay * 0.025;
-        const sy = 1.03 + ay * maxStretchY - ax * 0.025;
+        const sx = 1.035 + ax * maxStretchX - ay * 0.025;
+        const sy = 1.035 + ay * maxStretchY - ax * 0.025;
 
         el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
         el.style.setProperty("--lg-pull", p.toFixed(3));
@@ -286,7 +297,7 @@
         el.style.setProperty("--lg-glow-y", `${(50 + ny * 36).toFixed(1)}%`);
       }
 
-      function enterLifted(dx = 0, dy = 0) {
+      function enterLifted(dx, dy) {
         if (lifted || finished) return;
         lifted = true;
         el.classList.remove("is-pressing");
@@ -299,29 +310,31 @@
         updateFilter(el);
       }
 
-      const holdTimer = setTimeout(() => enterLifted(0, 0), holdDelay);
+      const holdTimer = setTimeout(() => enterLifted(lastDx, lastDy), holdDelay);
 
       function onMove(ev) {
-        if (finished) return;
-        const dx = ev.clientX - startX;
-        const dy = ev.clientY - startY;
-        const dist = Math.hypot(dx, dy);
+        if (finished || ev.pointerId !== pointerId) return;
+        lastDx = ev.clientX - startX;
+        lastDy = ev.clientY - startY;
+        const dist = Math.hypot(lastDx, lastDy);
 
         if (!lifted && dist > 4) {
           clearTimeout(holdTimer);
-          enterLifted(dx, dy);
+          enterLifted(lastDx, lastDy);
         }
 
         if (lifted) {
           if (ev.cancelable) ev.preventDefault();
           if (dist > 6) stretched = true;
-          applyStretch(dx, dy);
+          applyStretch(lastDx, lastDy);
         }
       }
 
-      function cleanup() {
+      function cleanup(ev) {
         if (finished) return;
+        if (ev && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
         finished = true;
+        activePointerId = null;
         clearTimeout(holdTimer);
         el.classList.remove("is-pressing");
 
@@ -331,9 +344,9 @@
           } catch (_) {}
         }
 
-        const heldLong = performance.now() - startTime >= 260;
+        const heldLong = performance.now() - startTime >= 250;
         if (stretched || (lifted && heldLong)) {
-          suppressClickUntil = performance.now() + 180;
+          suppressClickUntil = performance.now() + 200;
         }
 
         if (lifted) {
@@ -357,19 +370,22 @@
   }
 
   /**
-   * Real-time morphing & lifting Liquid Glass pill bar (Nav & Segmented Tabs).
-   * Bubble smoothly interpolates both position AND width in real time as it slides!
+   * Real-time width-following & lifting Liquid Glass pill bar (Nav & Tabs).
+   * When lifted, pill width follows the currently hovered tab cleanly!
    */
   function attachPillBar(container, itemSelector, pillEl, onPick) {
     if (!container || !pillEl || container.dataset.lgPillBound) return;
     container.dataset.lgPillBound = "1";
 
+    container.addEventListener("contextmenu", (e) => e.preventDefault());
+    container.addEventListener("selectstart", (e) => e.preventDefault());
     container.querySelectorAll(itemSelector).forEach((item) => {
       item.setAttribute("draggable", "false");
       item.addEventListener("dragstart", (e) => e.preventDefault());
     });
 
     let suppressClickUntil = 0;
+    let activePointerId = null;
 
     container.addEventListener(
       "click",
@@ -384,6 +400,8 @@
 
     container.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (activePointerId !== null) return;
+      if (e.pointerType === "mouse") e.preventDefault();
 
       const items = [...container.querySelectorAll(itemSelector)];
       if (!items.length) return;
@@ -393,67 +411,58 @@
         const r = it.getBoundingClientRect();
         const left = r.left - cRect.left;
         const width = r.width;
-        return { el: it, left, width, center: left + width / 2 };
+        return { el: it, left, width, right: left + width, center: left + width / 2 };
       });
 
-      const startX = e.clientX;
       const pointerId = e.pointerId;
+      activePointerId = pointerId;
+      const startX = e.clientX;
+      let lastClientX = startX;
       let lifted = false;
       let moved = false;
+      let finished = false;
       let currentBest = null;
       let captured = false;
 
-      // Compute continuous interpolated width & clamped left based on pointer X
-      function positionPillAt(clientX) {
-        const localX = clientX - cRect.left;
-        const clampedCenter = Math.max(
-          metrics[0].center,
-          Math.min(metrics[metrics.length - 1].center, localX)
-        );
-
-        // Interpolate width between the two neighboring tabs in real time!
-        let interpWidth = metrics[0].width;
-        for (let i = 0; i < metrics.length - 1; i++) {
-          const a = metrics[i];
-          const b = metrics[i + 1];
-          if (clampedCenter >= a.center && clampedCenter <= b.center) {
-            const span = Math.max(1, b.center - a.center);
-            const t = (clampedCenter - a.center) / span;
-            interpWidth = a.width + (b.width - a.width) * t;
-            break;
-          }
+      function getHoveredMetric(localX) {
+        // Prefer exact tab hit-box first, otherwise nearest center
+        for (const m of metrics) {
+          if (localX >= m.left && localX <= m.right) return m;
         }
-        if (clampedCenter >= metrics[metrics.length - 1].center) {
-          interpWidth = metrics[metrics.length - 1].width;
-        }
-
-        const pad = 5;
-        const left = Math.max(
-          pad,
-          Math.min(cRect.width - interpWidth - pad, localX - interpWidth / 2)
-        );
-
-        pillEl.style.width = `${interpWidth.toFixed(1)}px`;
-        pillEl.style.left = `${left.toFixed(1)}px`;
-        updateFilter(pillEl);
-
-        // Find nearest item under pill center
-        const pillCenter = left + interpWidth / 2;
         let best = metrics[0];
         let bestDist = Infinity;
         for (const m of metrics) {
-          const d = Math.abs(m.center - pillCenter);
+          const d = Math.abs(m.center - localX);
           if (d < bestDist) {
             bestDist = d;
             best = m;
           }
         }
-        currentBest = best.el;
+        return best;
+      }
+
+      function positionPillAt(clientX) {
+        const localX = clientX - cRect.left;
+        const target = getHoveredMetric(localX);
+        currentBest = target.el;
+
+        // Width follows the hovered tab smoothly via CSS transition!
+        const targetW = target.width;
+        pillEl.style.width = `${targetW.toFixed(1)}px`;
+
+        const pad = 5;
+        const left = Math.max(
+          pad,
+          Math.min(cRect.width - targetW - pad, localX - targetW / 2)
+        );
+        pillEl.style.left = `${left.toFixed(1)}px`;
+
         items.forEach((it) => it.classList.toggle("active", it === currentBest));
+        updateFilter(pillEl);
       }
 
       function enterLift(clientX) {
-        if (lifted) return;
+        if (lifted || finished) return;
         lifted = true;
         container.classList.add("is-pill-lifted");
         try {
@@ -463,10 +472,13 @@
         positionPillAt(clientX);
       }
 
-      const holdTimer = setTimeout(() => enterLift(startX), 110);
+      const holdTimer = setTimeout(() => enterLift(lastClientX), 110);
 
       function onMove(ev) {
+        if (finished || ev.pointerId !== pointerId) return;
+        lastClientX = ev.clientX;
         const dx = Math.abs(ev.clientX - startX);
+
         if (!lifted && dx > 4) {
           clearTimeout(holdTimer);
           enterLift(ev.clientX);
@@ -478,8 +490,13 @@
         }
       }
 
-      function onUp() {
+      function onUp(ev) {
+        if (finished) return;
+        if (ev && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
+        finished = true;
+        activePointerId = null;
         clearTimeout(holdTimer);
+
         if (captured) {
           try {
             container.releasePointerCapture(pointerId);
@@ -489,7 +506,7 @@
           container.classList.remove("is-pill-lifted");
           updateFilter(pillEl);
           if (moved || lifted) {
-            suppressClickUntil = performance.now() + 180;
+            suppressClickUntil = performance.now() + 200;
             if (currentBest && typeof onPick === "function") {
               onPick(currentBest);
             }
