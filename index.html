@@ -417,6 +417,7 @@
             padding: 100px 20px 140px;
             margin: 48vh auto 0;
             overflow: hidden;
+            contain: layout style;
         }
 
         .event-snow-canvas {
@@ -442,17 +443,24 @@
         }
 
         @keyframes bulbPulseA {
-            0%, 100% { opacity: 0.45; }
+            0%, 100% { opacity: 0.42; }
             50% { opacity: 1; }
         }
 
         @keyframes bulbPulseB {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
+            50% { opacity: 0.38; }
         }
 
-        .g-bulb-a { animation: bulbPulseA 2.4s ease-in-out infinite; }
-        .g-bulb-b { animation: bulbPulseB 2.9s ease-in-out infinite; }
+        .g-bulb-a {
+            animation: bulbPulseA 2.8s ease-in-out infinite;
+            will-change: opacity;
+        }
+
+        .g-bulb-b {
+            animation: bulbPulseB 3.4s ease-in-out infinite;
+            will-change: opacity;
+        }
 
         .event-scenery {
             position: absolute;
@@ -479,7 +487,6 @@
             bottom: 18px;
             width: 155px;
             height: 200px;
-            filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
         }
 
         .xmas-tree-left-svg {
@@ -489,7 +496,6 @@
             width: 105px;
             height: 138px;
             opacity: 0.88;
-            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
         }
 
         .event-inner {
@@ -625,7 +631,7 @@
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 18px rgba(255, 165, 30, 0.45));
+            text-shadow: 0 0 22px rgba(255, 165, 30, 0.35);
         }
 
         .promo-card {
@@ -674,6 +680,7 @@
             justify-content: space-between;
             gap: 24px;
             text-align: left;
+            transition: filter 0.45s ease;
         }
 
         .promo-left {
@@ -790,10 +797,10 @@
 
         .promo-gift-glow {
             position: absolute;
-            inset: 6px;
+            inset: -6px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 190, 60, 0.45), rgba(59, 130, 246, 0.22) 55%, transparent 72%);
-            filter: blur(12px);
+            background: radial-gradient(circle, rgba(255, 190, 60, 0.42) 0%, rgba(59, 130, 246, 0.18) 45%, transparent 72%);
+            pointer-events: none;
         }
 
         .promo-gift-art {
@@ -801,13 +808,13 @@
             z-index: 2;
             width: 156px;
             height: 156px;
-            filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.5));
             animation: promoFloat 4.2s ease-in-out infinite;
+            will-change: transform;
         }
 
         @keyframes promoFloat {
-            0%, 100% { transform: translateY(0) rotate(-1deg); }
-            50% { transform: translateY(-7px) rotate(1.5deg); }
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
+            50% { transform: translate3d(0, -6px, 0) rotate(1.5deg); }
         }
 
         .promo-ice-layer {
@@ -817,7 +824,7 @@
             border-radius: inherit;
             pointer-events: none;
             overflow: hidden;
-            transition: opacity 0.55s ease, transform 0.55s ease;
+            transition: opacity 0.55s ease;
         }
 
         .promo-ice-frost {
@@ -825,9 +832,9 @@
             inset: 0;
             border-radius: inherit;
             background:
-                radial-gradient(ellipse at 20% 20%, rgba(255, 255, 255, 0.52), transparent 55%),
-                radial-gradient(ellipse at 85% 80%, rgba(186, 230, 253, 0.48), transparent 55%),
-                linear-gradient(135deg, rgba(224, 242, 254, 0.62) 0%, rgba(186, 230, 253, 0.36) 50%, rgba(125, 211, 252, 0.54) 100%);
+                radial-gradient(ellipse at 20% 20%, rgba(255, 255, 255, 0.54), transparent 55%),
+                radial-gradient(ellipse at 85% 80%, rgba(186, 230, 253, 0.50), transparent 55%),
+                linear-gradient(135deg, rgba(224, 242, 254, 0.66) 0%, rgba(186, 230, 253, 0.42) 50%, rgba(125, 211, 252, 0.58) 100%);
             box-shadow:
                 inset 0 0 38px rgba(255, 255, 255, 0.72),
                 inset 0 -14px 36px rgba(56, 189, 248, 0.45);
@@ -842,31 +849,32 @@
         }
 
         .ice-stage-5 .promo-ice-layer { opacity: 0.94; }
-        .ice-stage-5 .promo-ice-frost { backdrop-filter: blur(11px) saturate(110%); -webkit-backdrop-filter: blur(11px) saturate(110%); }
+        .ice-stage-5 .promo-inner { filter: blur(5.5px); }
         .ice-stage-5 .ice-cracks { opacity: 0; }
         .ice-stage-5 .ice-icicles { opacity: 1; }
 
         .ice-stage-4 .promo-ice-layer { opacity: 0.78; }
-        .ice-stage-4 .promo-ice-frost { backdrop-filter: blur(7px) saturate(110%); -webkit-backdrop-filter: blur(7px) saturate(110%); }
+        .ice-stage-4 .promo-inner { filter: blur(3.5px); }
         .ice-stage-4 .ice-cracks { opacity: 0.35; }
         .ice-stage-4 .ice-icicles { opacity: 0.85; }
 
         .ice-stage-3 .promo-ice-layer { opacity: 0.58; }
-        .ice-stage-3 .promo-ice-frost { backdrop-filter: blur(4px) saturate(108%); -webkit-backdrop-filter: blur(4px) saturate(108%); }
+        .ice-stage-3 .promo-inner { filter: blur(2px); }
         .ice-stage-3 .ice-cracks { opacity: 0.75; }
         .ice-stage-3 .ice-icicles { opacity: 0.55; }
 
         .ice-stage-2 .promo-ice-layer { opacity: 0.38; }
-        .ice-stage-2 .promo-ice-frost { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+        .ice-stage-2 .promo-inner { filter: blur(0.8px); }
         .ice-stage-2 .ice-cracks { opacity: 1; }
         .ice-stage-2 .ice-icicles { opacity: 0.25; }
 
         .ice-stage-1 .promo-ice-layer { opacity: 0.20; }
-        .ice-stage-1 .promo-ice-frost { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .ice-stage-1 .promo-inner { filter: none; }
         .ice-stage-1 .ice-cracks { opacity: 0.9; }
         .ice-stage-1 .ice-icicles { opacity: 0.08; }
 
-        .ice-stage-0 .promo-ice-layer { opacity: 0; visibility: hidden; }
+        .ice-stage-0 .promo-ice-layer { opacity: 0; display: none; }
+        .ice-stage-0 .promo-inner { filter: none; }
 
         .wheel-wrap {
             display: flex;
@@ -1616,21 +1624,33 @@
 
             <svg class="event-garland" viewBox="0 0 1000 76" fill="none" aria-hidden="true">
                 <path d="M0 10 Q166 56 333 18 Q500 58 666 18 Q833 56 1000 10" stroke="rgba(255,255,255,0.16)" stroke-width="1.6"/>
-                <circle class="g-bulb-a" cx="85" cy="30" r="4.5" fill="#fbbf24" style="filter:drop-shadow(0 0 8px #fbbf24)"/>
-                <circle class="g-bulb-b" cx="170" cy="37" r="4.5" fill="#60a5fa" style="filter:drop-shadow(0 0 8px #60a5fa)"/>
-                <circle class="g-bulb-a" cx="255" cy="30" r="4.5" fill="#f87171" style="filter:drop-shadow(0 0 8px #f87171)"/>
-                <circle class="g-bulb-b" cx="335" cy="19" r="4.5" fill="#34d399" style="filter:drop-shadow(0 0 8px #34d399)"/>
-                <circle class="g-bulb-a" cx="420" cy="34" r="4.5" fill="#fbbf24" style="filter:drop-shadow(0 0 8px #fbbf24)"/>
-                <circle class="g-bulb-b" cx="500" cy="38" r="4.5" fill="#60a5fa" style="filter:drop-shadow(0 0 8px #60a5fa)"/>
-                <circle class="g-bulb-a" cx="580" cy="34" r="4.5" fill="#f87171" style="filter:drop-shadow(0 0 8px #f87171)"/>
-                <circle class="g-bulb-b" cx="665" cy="19" r="4.5" fill="#34d399" style="filter:drop-shadow(0 0 8px #34d399)"/>
-                <circle class="g-bulb-a" cx="748" cy="31" r="4.5" fill="#fbbf24" style="filter:drop-shadow(0 0 8px #fbbf24)"/>
-                <circle class="g-bulb-b" cx="832" cy="37" r="4.5" fill="#60a5fa" style="filter:drop-shadow(0 0 8px #60a5fa)"/>
-                <circle class="g-bulb-a" cx="916" cy="29" r="4.5" fill="#f87171" style="filter:drop-shadow(0 0 8px #f87171)"/>
+                <circle class="g-bulb-a" cx="85" cy="30" r="10" fill="#fbbf24" opacity="0.22"/>
+                <circle class="g-bulb-a" cx="85" cy="30" r="4.2" fill="#fbbf24"/>
+                <circle class="g-bulb-b" cx="170" cy="37" r="10" fill="#60a5fa" opacity="0.22"/>
+                <circle class="g-bulb-b" cx="170" cy="37" r="4.2" fill="#60a5fa"/>
+                <circle class="g-bulb-a" cx="255" cy="30" r="10" fill="#f87171" opacity="0.22"/>
+                <circle class="g-bulb-a" cx="255" cy="30" r="4.2" fill="#f87171"/>
+                <circle class="g-bulb-b" cx="335" cy="19" r="10" fill="#34d399" opacity="0.22"/>
+                <circle class="g-bulb-b" cx="335" cy="19" r="4.2" fill="#34d399"/>
+                <circle class="g-bulb-a" cx="420" cy="34" r="10" fill="#fbbf24" opacity="0.22"/>
+                <circle class="g-bulb-a" cx="420" cy="34" r="4.2" fill="#fbbf24"/>
+                <circle class="g-bulb-b" cx="500" cy="38" r="10" fill="#60a5fa" opacity="0.22"/>
+                <circle class="g-bulb-b" cx="500" cy="38" r="4.2" fill="#60a5fa"/>
+                <circle class="g-bulb-a" cx="580" cy="34" r="10" fill="#f87171" opacity="0.22"/>
+                <circle class="g-bulb-a" cx="580" cy="34" r="4.2" fill="#f87171"/>
+                <circle class="g-bulb-b" cx="665" cy="19" r="10" fill="#34d399" opacity="0.22"/>
+                <circle class="g-bulb-b" cx="665" cy="19" r="4.2" fill="#34d399"/>
+                <circle class="g-bulb-a" cx="748" cy="31" r="10" fill="#fbbf24" opacity="0.22"/>
+                <circle class="g-bulb-a" cx="748" cy="31" r="4.2" fill="#fbbf24"/>
+                <circle class="g-bulb-b" cx="832" cy="37" r="10" fill="#60a5fa" opacity="0.22"/>
+                <circle class="g-bulb-b" cx="832" cy="37" r="4.2" fill="#60a5fa"/>
+                <circle class="g-bulb-a" cx="916" cy="29" r="10" fill="#f87171" opacity="0.22"/>
+                <circle class="g-bulb-a" cx="916" cy="29" r="4.2" fill="#f87171"/>
             </svg>
 
             <div class="event-scenery" aria-hidden="true">
                 <svg class="xmas-tree-left-svg" viewBox="0 0 120 160" fill="none">
+                    <ellipse cx="60" cy="153" rx="38" ry="6" fill="rgba(0,0,0,0.45)"/>
                     <rect x="52" y="132" width="16" height="22" rx="3" fill="#4b2e1b"/>
                     <polygon points="60,26 22,82 98,82" fill="#0f5132"/>
                     <polygon points="60,52 14,110 106,110" fill="#146c43"/>
@@ -1645,6 +1665,7 @@
                 </svg>
 
                 <svg class="xmas-tree-svg" viewBox="0 0 160 210" fill="none">
+                    <ellipse cx="80" cy="202" rx="52" ry="8" fill="rgba(0,0,0,0.5)"/>
                     <rect x="69" y="172" width="22" height="30" rx="4" fill="#4b2e1b"/>
                     <polygon points="80,34 32,98 128,98" fill="#0b4630"/>
                     <polygon points="80,66 22,136 138,136" fill="#0f5d40"/>
@@ -1652,7 +1673,8 @@
                     <path d="M36 96 Q58 104 80 94 Q102 104 124 96" stroke="rgba(224,242,254,0.75)" stroke-width="4" stroke-linecap="round"/>
                     <path d="M25 135 Q52 143 80 132 Q108 143 135 135" stroke="rgba(224,242,254,0.75)" stroke-width="4" stroke-linecap="round"/>
                     <path d="M16 172 Q48 180 80 170 Q112 180 144 172" stroke="rgba(224,242,254,0.7)" stroke-width="4" stroke-linecap="round"/>
-                    <polygon points="80,8 85,22 100,22 88,31 92,45 80,36 68,45 72,31 60,22 75,22" fill="#ffcc00" style="filter:drop-shadow(0 0 10px rgba(255,204,0,0.8))"/>
+                    <circle cx="80" cy="27" r="22" fill="#ffcc00" opacity="0.22"/>
+                    <polygon points="80,8 85,22 100,22 88,31 92,45 80,36 68,45 72,31 60,22 75,22" fill="#ffcc00"/>
                     <circle class="g-bulb-a" cx="68" cy="76" r="4.5" fill="#f87171"/>
                     <circle class="g-bulb-b" cx="94" cy="84" r="4.5" fill="#60a5fa"/>
                     <circle class="g-bulb-b" cx="56" cy="116" r="4.5" fill="#fbbf24"/>
@@ -1749,6 +1771,7 @@
                             <div class="promo-right" aria-hidden="true">
                                 <div class="promo-gift-glow"></div>
                                 <svg class="promo-gift-art" viewBox="0 0 140 140" fill="none">
+                                    <ellipse cx="70" cy="128" rx="44" ry="7" fill="rgba(0,0,0,0.42)"/>
                                     <rect x="20" y="54" width="100" height="68" rx="14" fill="url(#pBoxGrad)" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
                                     <rect x="14" y="38" width="112" height="22" rx="9" fill="url(#pLidGrad)" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
                                     <rect x="61" y="38" width="18" height="84" fill="url(#pRibGrad)"/>
@@ -1934,6 +1957,10 @@
         let historyCloseTimer = null;
         let lastPlusActive = null;
         let lastCanSeeEvent = null;
+        let lastTimerSecond = -1;
+        let lastIceStageClass = '';
+        let lastClaimBtnClass = '';
+        let lastClaimBtnText = '';
         let wheelAngle = 0;
         let isWheelSpinning = false;
         let isEventInView = false;
@@ -1972,6 +1999,8 @@
 
         function getActivationHistory() {
             let list = [];
+            let dirty = false;
+            const now = Date.now();
             try {
                 const raw = localStorage.getItem(PLUS_HISTORY_KEY);
                 if (raw) {
@@ -1988,30 +2017,44 @@
                     if (!Number.isNaN(expiry)) {
                         const isEventCode = code === 'NY2027_WHEEL';
                         const matched = GIFT_CODES.find(g => g.code === code);
-                        const days = matched ? matched.days : Math.max(1, Math.round((expiry - Date.now()) / 86400000));
-                        const activatedAt = expiry - days * 86400000;
+                        const days = matched ? matched.days : Math.max(1, Math.round((expiry - now) / 86400000));
+                        const rawStart = expiry - days * 86400000;
+                        const activatedAt = rawStart > now ? now : rawStart;
                         list = [{
                             method: isEventCode ? 'Событие' : 'Подарочный код',
                             days: days,
                             activatedAt: activatedAt,
                             expiresAt: expiry
                         }];
-                        try {
-                            localStorage.setItem(PLUS_HISTORY_KEY, JSON.stringify(list));
-                        } catch (_) {}
+                        dirty = true;
                     }
                 }
+            } else {
+                for (let i = 0; i < list.length; i++) {
+                    const item = list[i];
+                    if (item && typeof item.activatedAt === 'number' && item.activatedAt > now) {
+                        item.activatedAt = now;
+                        dirty = true;
+                    }
+                }
+            }
+
+            if (dirty) {
+                try {
+                    localStorage.setItem(PLUS_HISTORY_KEY, JSON.stringify(list));
+                } catch (_) {}
             }
             return list;
         }
 
-        function addActivationHistory(method, days, activatedAt, expiresAt) {
+        function addActivationHistory(method, days, activatedAt, expiresAt, extendedFrom = null) {
             const list = getActivationHistory();
             list.unshift({
                 method: method,
                 days: days,
                 activatedAt: activatedAt,
-                expiresAt: expiresAt
+                expiresAt: expiresAt,
+                extendedFrom: extendedFrom
             });
             try {
                 localStorage.setItem(PLUS_HISTORY_KEY, JSON.stringify(list));
@@ -2110,8 +2153,27 @@
             return localStorage.getItem(NY_CLAIMED_KEY) === '1';
         }
 
+        function setGiftIceStage(giftCard, stageClass) {
+            if (lastIceStageClass === stageClass) return;
+            giftCard.classList.remove('ice-stage-5', 'ice-stage-4', 'ice-stage-3', 'ice-stage-2', 'ice-stage-1', 'ice-stage-0');
+            giftCard.classList.add(stageClass);
+            lastIceStageClass = stageClass;
+        }
+
+        function setClaimButtonState(btn, textEl, className, text) {
+            if (lastClaimBtnClass !== className) {
+                btn.className = className;
+                lastClaimBtnClass = className;
+            }
+            if (lastClaimBtnText !== text) {
+                textEl.textContent = text;
+                lastClaimBtnText = text;
+            }
+        }
+
         function updateEventState() {
             const ms = getEventRemainingMs();
+            const totalSecs = Math.floor(ms / 1000);
             const timerWrap = document.getElementById('eventTimerWrap');
             const nyBanner = document.getElementById('newYearBanner');
             const giftCard = document.getElementById('giftCard');
@@ -2121,34 +2183,35 @@
             const claimBtnText = document.getElementById('claimGiftBtnText');
 
             if (ms <= 0) {
-                timerWrap.style.display = 'none';
-                nyBanner.classList.add('is-visible');
+                if (timerWrap.style.display !== 'none') timerWrap.style.display = 'none';
+                if (!nyBanner.classList.contains('is-visible')) nyBanner.classList.add('is-visible');
             } else {
-                timerWrap.style.display = 'flex';
-                nyBanner.classList.remove('is-visible');
+                if (timerWrap.style.display !== 'flex') timerWrap.style.display = 'flex';
+                if (nyBanner.classList.contains('is-visible')) nyBanner.classList.remove('is-visible');
 
-                const totalSecs = Math.floor(ms / 1000);
-                const days = Math.floor(totalSecs / 86400);
-                const hours = Math.floor((totalSecs % 86400) / 3600);
-                const mins = Math.floor((totalSecs % 3600) / 60);
-                const secs = totalSecs % 60;
+                if (totalSecs !== lastTimerSecond) {
+                    lastTimerSecond = totalSecs;
+                    const days = Math.floor(totalSecs / 86400);
+                    const hours = Math.floor((totalSecs % 86400) / 3600);
+                    const mins = Math.floor((totalSecs % 3600) / 60);
+                    const secs = totalSecs % 60;
 
-                document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
-                document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
-                document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
-                document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+                    document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+                    document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+                    document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+                    document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
 
-                document.getElementById('cdDaysLabel').textContent = pluralRu(days, ['день', 'дня', 'дней']);
-                document.getElementById('cdHoursLabel').textContent = pluralRu(hours, ['час', 'часа', 'часов']);
-                document.getElementById('cdMinsLabel').textContent = pluralRu(mins, ['минута', 'минуты', 'минут']);
-                document.getElementById('cdSecsLabel').textContent = pluralRu(secs, ['секунда', 'секунды', 'секунд']);
+                    document.getElementById('cdDaysLabel').textContent = pluralRu(days, ['день', 'дня', 'дней']);
+                    document.getElementById('cdHoursLabel').textContent = pluralRu(hours, ['час', 'часа', 'часов']);
+                    document.getElementById('cdMinsLabel').textContent = pluralRu(mins, ['минута', 'минуты', 'минут']);
+                    document.getElementById('cdSecsLabel').textContent = pluralRu(secs, ['секунда', 'секунды', 'секунд']);
+                }
             }
 
             const daysExact = ms / 86400000;
-            giftCard.classList.remove('ice-stage-5', 'ice-stage-4', 'ice-stage-3', 'ice-stage-2', 'ice-stage-1', 'ice-stage-0');
 
             if (ms <= 0) {
-                giftCard.classList.add('ice-stage-0');
+                setGiftIceStage(giftCard, 'ice-stage-0');
                 const endMs = getPromoEndRemainingMs();
 
                 if (endMs > 0) {
@@ -2158,41 +2221,36 @@
                     const eMins = String(Math.floor((eSecs % 3600) / 60)).padStart(2, '0');
                     const eSec = String(eSecs % 60).padStart(2, '0');
                     const dayWord = pluralRu(eDays, ['день', 'дня', 'дней']);
-                    promoEndBox.classList.add('is-visible');
+                    if (!promoEndBox.classList.contains('is-visible')) promoEndBox.classList.add('is-visible');
                     promoEndText.textContent = `До конца акции осталось: ${eDays} ${dayWord} ${eHours}:${eMins}:${eSec}`;
 
                     if (hasClaimedNewYearGift()) {
-                        claimBtn.className = 'gift-action-btn lg-surface is-claimed';
-                        claimBtnText.textContent = 'Получено';
+                        setClaimButtonState(claimBtn, claimBtnText, 'gift-action-btn lg-surface is-claimed', 'Получено');
                     } else {
-                        claimBtn.className = 'gift-action-btn lg-surface is-claimable';
-                        claimBtnText.textContent = 'Получить';
+                        setClaimButtonState(claimBtn, claimBtnText, 'gift-action-btn lg-surface is-claimable', 'Получить');
                     }
                 } else {
-                    promoEndBox.classList.add('is-visible');
+                    if (!promoEndBox.classList.contains('is-visible')) promoEndBox.classList.add('is-visible');
                     promoEndText.textContent = 'Акция завершена';
                     if (hasClaimedNewYearGift()) {
-                        claimBtn.className = 'gift-action-btn lg-surface is-claimed';
-                        claimBtnText.textContent = 'Получено';
+                        setClaimButtonState(claimBtn, claimBtnText, 'gift-action-btn lg-surface is-claimed', 'Получено');
                     } else {
-                        claimBtn.className = 'gift-action-btn lg-surface is-locked';
-                        claimBtnText.textContent = 'Акция закончилась';
+                        setClaimButtonState(claimBtn, claimBtnText, 'gift-action-btn lg-surface is-locked', 'Акция закончилась');
                     }
                 }
             } else {
-                promoEndBox.classList.remove('is-visible');
-                claimBtn.className = 'gift-action-btn lg-surface is-locked';
-                claimBtnText.textContent = 'Доступно с 1 января';
+                if (promoEndBox.classList.contains('is-visible')) promoEndBox.classList.remove('is-visible');
+                setClaimButtonState(claimBtn, claimBtnText, 'gift-action-btn lg-surface is-locked', 'Доступно с 1 января');
                 if (daysExact >= 20) {
-                    giftCard.classList.add('ice-stage-5');
+                    setGiftIceStage(giftCard, 'ice-stage-5');
                 } else if (daysExact >= 15) {
-                    giftCard.classList.add('ice-stage-4');
+                    setGiftIceStage(giftCard, 'ice-stage-4');
                 } else if (daysExact >= 10) {
-                    giftCard.classList.add('ice-stage-3');
+                    setGiftIceStage(giftCard, 'ice-stage-3');
                 } else if (daysExact >= 5) {
-                    giftCard.classList.add('ice-stage-2');
+                    setGiftIceStage(giftCard, 'ice-stage-2');
                 } else {
-                    giftCard.classList.add('ice-stage-1');
+                    setGiftIceStage(giftCard, 'ice-stage-1');
                 }
             }
         }
@@ -2260,8 +2318,6 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = '#ffffff';
                 ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-                ctx.shadowBlur = 4;
                 ctx.fillText(seg.label, radius - 18, 0);
                 ctx.restore();
             }
@@ -2305,7 +2361,7 @@
             }
             localStorage.setItem('dany_plus_expiry', String(nextExpiry));
             localStorage.setItem(NY_CLAIMED_KEY, '1');
-            addActivationHistory('Событие', days, now, nextExpiry);
+            addActivationHistory('Событие', days, now, nextExpiry, current ? current.expiry : null);
             return Boolean(current);
         }
 
@@ -2460,6 +2516,7 @@
                     const isActiveItem = now < item.expiresAt;
                     const dayWord = pluralRu(item.days, ['день', 'дня', 'дней']);
                     const endLabel = isActiveItem ? 'Действует до' : 'Закончилась';
+                    const extNote = item.extendedFrom ? ' (добавлено к активной)' : '';
                     return `
                         <div class="history-item ${isActiveItem ? 'is-active' : ''}">
                             <div class="history-top">
@@ -2468,7 +2525,7 @@
                             </div>
                             <div class="history-meta">
                                 <span>Активирована: <b>${formatDateTimeRu(item.activatedAt)}</b></span>
-                                <span>Срок действия: <b>${item.days} ${dayWord}</b></span>
+                                <span>Срок действия: <b>${item.days} ${dayWord}${extNote}</b></span>
                                 <span>${endLabel}: <b>${formatDateTimeRu(item.expiresAt)}</b></span>
                             </div>
                         </div>
@@ -2520,20 +2577,22 @@
             let W = 0;
             let H = 0;
             let dpr = 1;
-            const flakes = [];
+            let snowRaf = 0;
+            const buckets = [[], [], []];
 
             function createFlakes(w, h) {
-                flakes.length = 0;
-                const count = w < 640 ? 42 : 68;
+                buckets[0].length = 0;
+                buckets[1].length = 0;
+                buckets[2].length = 0;
+                const count = w < 640 ? 34 : 52;
                 for (let i = 0; i < count; i++) {
-                    flakes.push({
+                    buckets[i % 3].push({
                         x: Math.random() * w,
                         y: Math.random() * h,
-                        r: 1.3 + Math.random() * 2.5,
-                        vy: 0.45 + Math.random() * 0.9,
-                        vx: (Math.random() - 0.5) * 0.35,
-                        phase: Math.random() * Math.PI * 2,
-                        alpha: 0.25 + Math.random() * 0.55
+                        r: 1.4 + Math.random() * 2.1,
+                        vy: 0.55 + Math.random() * 0.9,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        phase: Math.random() * Math.PI * 2
                     });
                 }
             }
@@ -2544,21 +2603,39 @@
                 const nh = section.clientHeight;
                 if (nw < 10 || nh < 10) return;
                 if (Math.abs(nw - W) < 2 && Math.abs(nh - H) < 40) return;
-                dpr = Math.min(2, window.devicePixelRatio || 1);
+                dpr = Math.min(1.5, window.devicePixelRatio || 1);
                 W = nw;
                 H = nh;
-                canvas.width = W * dpr;
-                canvas.height = H * dpr;
+                canvas.width = Math.round(W * dpr);
+                canvas.height = Math.round(H * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                if (flakes.length === 0) {
+                if (buckets[0].length === 0) {
                     createFlakes(W, H);
+                }
+            }
+
+            function startSnowLoop() {
+                if (!snowRaf && isEventInView && isEventVisible()) {
+                    snowRaf = requestAnimationFrame(tickSnow);
+                }
+            }
+
+            function stopSnowLoop() {
+                if (snowRaf) {
+                    cancelAnimationFrame(snowRaf);
+                    snowRaf = 0;
                 }
             }
 
             const snowVisObserver = new IntersectionObserver((entries) => {
                 for (const entry of entries) {
                     isEventInView = entry.isIntersecting;
-                    if (isEventInView) resizeSnow();
+                    if (isEventInView && isEventVisible()) {
+                        resizeSnow();
+                        startSnowLoop();
+                    } else {
+                        stopSnowLoop();
+                    }
                 }
             }, { threshold: 0 });
             snowVisObserver.observe(section);
@@ -2566,30 +2643,41 @@
             window.addEventListener('resize', resizeSnow, { passive: true });
             resizeSnow();
 
+            const bucketColors = [
+                'rgba(224, 242, 254, 0.28)',
+                'rgba(224, 242, 254, 0.48)',
+                'rgba(224, 242, 254, 0.72)'
+            ];
+
             function tickSnow(t) {
-                if (isEventInView && isEventVisible()) {
-                    if (W === 0 || H === 0) resizeSnow();
-                    ctx.clearRect(0, 0, W, H);
-                    for (let i = 0; i < flakes.length; i++) {
-                        const f = flakes[i];
+                snowRaf = 0;
+                if (!isEventInView || !isEventVisible()) return;
+                if (W === 0 || H === 0) resizeSnow();
+                ctx.clearRect(0, 0, W, H);
+                const swayBase = t * 0.001;
+
+                for (let b = 0; b < 3; b++) {
+                    const list = buckets[b];
+                    ctx.fillStyle = bucketColors[b];
+                    ctx.beginPath();
+                    for (let i = 0; i < list.length; i++) {
+                        const f = list[i];
                         f.y += f.vy;
-                        f.x += f.vx + Math.sin(t * 0.001 + f.phase) * 0.25;
+                        f.x += f.vx + Math.sin(swayBase + f.phase) * 0.24;
                         if (f.y > H + 8) {
                             f.y = -8;
                             f.x = Math.random() * W;
                         }
                         if (f.x > W + 8) f.x = -8;
                         if (f.x < -8) f.x = W + 8;
-                        ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
-                        ctx.beginPath();
+                        ctx.moveTo(f.x + f.r, f.y);
                         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                        ctx.fill();
                     }
+                    ctx.fill();
                 }
-                requestAnimationFrame(tickSnow);
-            }
 
-            requestAnimationFrame(tickSnow);
+                snowRaf = requestAnimationFrame(tickSnow);
+            }
         }
 
         function formatDateRu(date) {
@@ -2916,7 +3004,10 @@
 
         function switchPubsTab(tab) {
             if (tab === 'plus' && !getPlusStatus()) tab = 'regular';
-            if (currentPubsTab === tab) return;
+            if (currentPubsTab === tab) {
+                updatePubsTabIndicator();
+                return;
+            }
 
             currentPubsTab = tab;
             showingAllPublications = false;
@@ -3067,24 +3158,29 @@
             const canvas = document.getElementById('bgCanvas');
             const ctx = canvas.getContext('2d');
             let W = 0, H = 0, dpr = 1;
-            const dots = [];
+            const blueBuckets = [[], [], []];
+            const goldBucket = [];
 
             function buildDots(w, h) {
-                dots.length = 0;
-                for (let i = 0; i < 110; i++) {
-                    dots.push({
+                blueBuckets[0].length = 0;
+                blueBuckets[1].length = 0;
+                blueBuckets[2].length = 0;
+                goldBucket.length = 0;
+                for (let i = 0; i < 96; i++) {
+                    const dot = {
                         x: Math.random() * w,
                         y: Math.random() * h,
-                        r: 1.2 + Math.random() * 1.2,
-                        baseO: 0.16 + Math.random() * 0.28,
+                        r: 1.2 + Math.random() * 1.1,
                         p1: Math.random() * Math.PI * 2,
                         p2: Math.random() * Math.PI * 2,
-                        p3: Math.random() * Math.PI * 2,
                         s1: 0.00018 + Math.random() * 0.00018,
                         s2: 0.00014 + Math.random() * 0.00014,
                         a1: 7 + Math.random() * 6,
-                        a2: 4 + Math.random() * 4
-                    });
+                        a2: 4 + Math.random() * 4,
+                        isGold: i % 4 === 0
+                    };
+                    if (dot.isGold) goldBucket.push(dot);
+                    blueBuckets[i % 3].push(dot);
                 }
             }
 
@@ -3098,20 +3194,22 @@
                 }
                 const prevW = W;
                 const prevH = H;
-                dpr = Math.min(2, window.devicePixelRatio || 1);
+                dpr = Math.min(1.5, window.devicePixelRatio || 1);
                 W = newW;
                 H = newH;
-                canvas.width = W * dpr;
-                canvas.height = H * dpr;
+                canvas.width = Math.round(W * dpr);
+                canvas.height = Math.round(H * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                if (dots.length === 0) {
+                if (blueBuckets[0].length === 0) {
                     buildDots(W, H);
                 } else if (prevW > 0 && prevH > 0 && dw >= 2) {
                     const scaleX = W / prevW;
                     const scaleY = H / prevH;
-                    for (let i = 0; i < dots.length; i++) {
-                        dots[i].x *= scaleX;
-                        dots[i].y *= scaleY;
+                    for (let b = 0; b < 3; b++) {
+                        for (let i = 0; i < blueBuckets[b].length; i++) {
+                            blueBuckets[b][i].x *= scaleX;
+                            blueBuckets[b][i].y *= scaleY;
+                        }
                     }
                 }
             }
@@ -3119,19 +3217,39 @@
             resize(true);
             window.addEventListener('resize', () => resize(false), { passive: true });
 
+            const blueColors = [
+                'rgba(59, 130, 246, 0.22)',
+                'rgba(59, 130, 246, 0.34)',
+                'rgba(59, 130, 246, 0.48)'
+            ];
+
             function draw(t) {
                 ctx.clearRect(0, 0, W, H);
                 const isPlus = document.body.classList.contains('plus-active');
-                for (let i = 0; i < dots.length; i++) {
-                    const d = dots[i];
-                    const x = d.x + Math.sin(t * d.s1 + d.p1) * d.a1 + Math.sin(t * d.s2 + d.p2) * d.a2;
-                    const y = d.y + Math.cos(t * d.s1 * 0.9 + d.p2) * d.a1 + Math.cos(t * d.s2 * 1.1 + d.p3) * d.a2;
-                    const o = d.baseO + 0.18 * (0.5 + 0.5 * Math.sin(t * d.s1 + d.p3));
-                    ctx.fillStyle = isPlus && i % 4 === 0
-                        ? `rgba(255, 165, 30, ${o.toFixed(3)})`
-                        : `rgba(59, 130, 246, ${o.toFixed(3)})`;
+                for (let b = 0; b < 3; b++) {
+                    const list = blueBuckets[b];
+                    ctx.fillStyle = blueColors[b];
                     ctx.beginPath();
-                    ctx.arc(x, y, d.r, 0, Math.PI * 2);
+                    for (let i = 0; i < list.length; i++) {
+                        const d = list[i];
+                        if (isPlus && d.isGold) continue;
+                        const x = d.x + Math.sin(t * d.s1 + d.p1) * d.a1 + Math.sin(t * d.s2 + d.p2) * d.a2;
+                        const y = d.y + Math.cos(t * d.s1 * 0.9 + d.p2) * d.a1 + Math.cos(t * d.s2 * 1.1 + d.p1) * d.a2;
+                        ctx.moveTo(x + d.r, y);
+                        ctx.arc(x, y, d.r, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
+                }
+                if (isPlus && goldBucket.length > 0) {
+                    ctx.fillStyle = 'rgba(255, 165, 30, 0.36)';
+                    ctx.beginPath();
+                    for (let i = 0; i < goldBucket.length; i++) {
+                        const d = goldBucket[i];
+                        const x = d.x + Math.sin(t * d.s1 + d.p1) * d.a1 + Math.sin(t * d.s2 + d.p2) * d.a2;
+                        const y = d.y + Math.cos(t * d.s1 * 0.9 + d.p2) * d.a1 + Math.cos(t * d.s2 * 1.1 + d.p1) * d.a2;
+                        ctx.moveTo(x + d.r, y);
+                        ctx.arc(x, y, d.r, 0, Math.PI * 2);
+                    }
                     ctx.fill();
                 }
                 requestAnimationFrame(draw);
