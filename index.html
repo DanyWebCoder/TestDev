@@ -121,11 +121,11 @@
         nav {
             position: relative;
             display: flex;
-            gap: 6px;
+            gap: 4px;
             align-items: center;
             padding: 5px;
             border-radius: 999px;
-            max-width: 95%;
+            max-width: 96%;
             touch-action: none;
             box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42), 0 0 18px rgba(59, 130, 246, 0.10);
         }
@@ -135,7 +135,7 @@
             text-decoration: none;
             font-size: 0.92rem;
             font-weight: 500;
-            padding: 9px 17px;
+            padding: 9px 15px;
             border-radius: 999px;
             position: relative;
             z-index: 4;
@@ -246,7 +246,7 @@
             text-align: center;
         }
 
-        .publications-container, .contact-container {
+        .publications-container, .contact-container, .event-container {
             background: rgba(8, 14, 28, 0.24);
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
@@ -411,6 +411,454 @@
 
         .social-icon { font-size: 1.45rem; }
 
+        /* Event Section & Countdown */
+        .event-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+        }
+
+        .event-header .section-title {
+            margin-bottom: 0;
+        }
+
+        .beta-badge-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 15px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 220, 120, 0.24), rgba(255, 140, 0, 0.34));
+            color: #ffd180;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            cursor: grab;
+            --lg-rim-b: rgba(255, 204, 0, 0.25);
+            --lg-rim-c: rgba(255, 140, 0, 0.55);
+            box-shadow: 0 6px 20px rgba(255, 140, 0, 0.22);
+        }
+
+        .event-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .timer-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .timer-grid {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: nowrap;
+        }
+
+        .timer-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-box {
+            min-width: 82px;
+            padding: 16px 14px;
+            border-radius: 20px;
+            background: rgba(14, 26, 54, 0.38);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-num {
+            font-size: clamp(1.65rem, 4.5vw, 2.55rem);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        .timer-label {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .timer-sep {
+            font-size: clamp(1.4rem, 4vw, 2.1rem);
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.38);
+            padding-top: 15px;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .timer-caption {
+            font-size: 0.96rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .new-year-banner {
+            display: none;
+            padding: 24px 36px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(255, 220, 120, 0.16), rgba(255, 140, 0, 0.18), rgba(59, 130, 246, 0.18));
+            text-align: center;
+        }
+
+        .new-year-banner.is-visible {
+            display: block;
+            animation: modalIn 0.5s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+        }
+
+        .new-year-title {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #ffe082 45%, #ff9800 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 16px rgba(255, 165, 30, 0.45));
+        }
+
+        .new-year-sub {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* Frozen Gift Card */
+        .gift-card {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px;
+            padding: 28px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            text-align: center;
+        }
+
+        .lg-gift-bg {
+            position: absolute !important;
+            inset: 0;
+            border-radius: inherit;
+            z-index: 0 !important;
+            pointer-events: none;
+            background: rgba(12, 22, 44, 0.38);
+            --lg-rim-a: rgba(186, 230, 253, 0.52);
+            --lg-rim-b: rgba(125, 211, 252, 0.16);
+            --lg-rim-c: rgba(147, 197, 253, 0.35);
+        }
+
+        .gift-card.is-thawed .lg-gift-bg {
+            background: rgba(28, 20, 10, 0.42);
+            --lg-rim-a: rgba(255, 245, 205, 0.65);
+            --lg-rim-b: rgba(255, 204, 0, 0.22);
+            --lg-rim-c: rgba(255, 140, 0, 0.46);
+        }
+
+        .gift-card > *:not(.lg-gift-bg) {
+            position: relative;
+            z-index: 3;
+        }
+
+        .gift-card-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(125, 211, 252, 0.14);
+            color: #bae6fd;
+            border: 1px solid rgba(186, 230, 253, 0.25);
+        }
+
+        .gift-card.is-thawed .gift-card-badge {
+            background: rgba(255, 175, 40, 0.18);
+            color: #ffd180;
+            border-color: rgba(255, 180, 50, 0.35);
+        }
+
+        .ice-cube-wrap {
+            position: relative;
+            width: 146px;
+            height: 146px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 4px 0;
+        }
+
+        .gift-glow-aura {
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(125, 211, 252, 0.26), transparent 70%);
+            filter: blur(12px);
+            transition: background 0.4s ease, transform 0.4s ease;
+        }
+
+        .gift-card.is-thawed .gift-glow-aura {
+            background: radial-gradient(circle, rgba(255, 175, 40, 0.48), transparent 70%);
+            transform: scale(1.16);
+        }
+
+        .gift-svg {
+            position: relative;
+            z-index: 2;
+            width: 84px;
+            height: 84px;
+            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.4));
+            transition: transform 0.4s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.4s ease;
+        }
+
+        .gift-card.is-thawed .gift-svg {
+            transform: scale(1.08);
+            filter: drop-shadow(0 10px 24px rgba(255, 140, 0, 0.35));
+        }
+
+        .ice-shell {
+            position: absolute;
+            inset: 4px;
+            z-index: 4;
+            border-radius: 26px;
+            pointer-events: none;
+            overflow: hidden;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .ice-frost-blur {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(
+                145deg,
+                rgba(224, 242, 254, 0.56) 0%,
+                rgba(186, 230, 253, 0.36) 45%,
+                rgba(125, 211, 252, 0.48) 100%
+            );
+            border: 1.5px solid rgba(255, 255, 255, 0.72);
+            box-shadow:
+                inset 0 2px 14px rgba(255, 255, 255, 0.7),
+                inset 0 -10px 24px rgba(56, 189, 248, 0.42),
+                0 12px 30px rgba(56, 189, 248, 0.22);
+        }
+
+        .ice-svg-overlay {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ice-stage-5 .ice-shell { opacity: 0.94; transform: scale(1); }
+        .ice-stage-5 .ice-frost-blur { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .ice-stage-5 .ice-cracks { opacity: 0; }
+        .ice-stage-5 .ice-icicles { opacity: 1; }
+
+        .ice-stage-4 .ice-shell { opacity: 0.78; transform: scale(0.99); }
+        .ice-stage-4 .ice-frost-blur { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+        .ice-stage-4 .ice-cracks { opacity: 0.35; }
+        .ice-stage-4 .ice-icicles { opacity: 0.8; }
+
+        .ice-stage-3 .ice-shell { opacity: 0.58; transform: scale(0.97); }
+        .ice-stage-3 .ice-frost-blur { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+        .ice-stage-3 .ice-cracks { opacity: 0.75; }
+        .ice-stage-3 .ice-icicles { opacity: 0.55; }
+
+        .ice-stage-2 .ice-shell { opacity: 0.38; transform: scale(0.95); }
+        .ice-stage-2 .ice-frost-blur { backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px); }
+        .ice-stage-2 .ice-cracks { opacity: 1; }
+        .ice-stage-2 .ice-icicles { opacity: 0.3; }
+
+        .ice-stage-1 .ice-shell { opacity: 0.20; transform: scale(0.92); }
+        .ice-stage-1 .ice-frost-blur { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .ice-stage-1 .ice-cracks { opacity: 0.9; }
+        .ice-stage-1 .ice-icicles { opacity: 0.1; }
+
+        .ice-stage-0 .ice-shell { opacity: 0; transform: scale(1.12); }
+
+        .gift-card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .gift-card-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            max-width: 360px;
+        }
+
+        .gift-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 200px;
+            padding: 13px 30px;
+            border: none;
+            border-radius: 999px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: grab;
+        }
+
+        .gift-action-btn.is-locked {
+            background: rgba(148, 163, 184, 0.14);
+            color: rgba(226, 232, 240, 0.55);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .gift-action-btn.is-claimable {
+            background: linear-gradient(135deg, rgba(255, 240, 190, 0.88) 0%, rgba(255, 204, 0, 0.86) 42%, rgba(255, 140, 0, 0.90) 100%);
+            color: var(--dark-bg);
+            box-shadow: 0 10px 28px rgba(255, 140, 0, 0.32);
+        }
+
+        .gift-action-btn.is-claimed {
+            background: rgba(34, 197, 94, 0.16);
+            color: #86efac;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        /* Fortune Wheel Modal */
+        .wheel-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding: 4px 0 6px;
+        }
+
+        .wheel-stage {
+            position: relative;
+            width: 268px;
+            height: 268px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            width: 26px;
+            height: 30px;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+        }
+
+        #wheelCanvas {
+            width: 268px;
+            height: 268px;
+            border-radius: 50%;
+            box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+        }
+
+        .wheel-result {
+            display: none;
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(255, 204, 0, 0.14), rgba(255, 140, 0, 0.16));
+            border: 1px solid rgba(255, 165, 30, 0.38);
+            text-align: center;
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        .wheel-result.is-shown {
+            display: block;
+            animation: modalIn 0.35s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+        }
+
+        .wheel-actions {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .wheel-secondary-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .wheel-secondary-row .ghost-btn {
+            margin-top: 0;
+        }
+
+        /* Stacked Odds Modal */
+        .odds-overlay {
+            z-index: 2500;
+            background: rgba(4, 7, 15, 0.72);
+        }
+
+        .odds-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .odds-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.92rem;
+        }
+
+        .odds-row.is-legendary {
+            background: linear-gradient(135deg, rgba(255, 204, 0, 0.10), rgba(255, 140, 0, 0.12));
+            border-color: rgba(255, 165, 30, 0.34);
+        }
+
+        .odds-days {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .odds-chance {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            text-align: right;
+        }
+
+        .odds-row.is-legendary .odds-chance {
+            color: #ffd180;
+            font-weight: 600;
+        }
+
         footer {
             position: relative;
             z-index: 1;
@@ -519,6 +967,10 @@
             padding: 20px;
         }
 
+        .modal-overlay.odds-overlay {
+            z-index: 2500;
+        }
+
         .modal-overlay.active {
             display: flex;
             animation: overlayIn 0.25s ease both;
@@ -564,6 +1016,10 @@
             position: relative;
             display: flex;
             flex-direction: column;
+        }
+
+        .modal-odds {
+            max-width: 420px;
         }
 
         .lg-modal-bg {
@@ -728,6 +1184,11 @@
             gap: 10px;
         }
 
+        .gold-btn:disabled {
+            opacity: 0.55;
+            cursor: default;
+        }
+
         .ghost-btn {
             width: 100%;
             padding: 12px;
@@ -739,6 +1200,17 @@
             font-size: 0.94rem;
             cursor: grab;
             margin-top: 12px;
+        }
+
+        .beta-text {
+            color: var(--text-secondary);
+            font-size: 0.94rem;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .beta-text b {
+            color: var(--text-primary);
         }
 
         .gift-giver { text-align: center; padding: 16px 8px; }
@@ -825,27 +1297,45 @@
             }
 
             nav {
-                padding: 5px;
-                gap: 4px;
+                padding: 4px;
+                gap: 2px;
                 width: fit-content;
                 margin: 0 auto;
                 max-width: 98%;
             }
 
             nav a {
-                padding: 7px 12px;
-                font-size: 0.8rem;
+                padding: 7px 10px;
+                font-size: 0.76rem;
             }
 
             .nav-indicator {
-                top: 5px;
-                bottom: 5px;
+                top: 4px;
+                bottom: 4px;
             }
 
             section { scroll-margin-top: 60px; }
 
             .publications-grid, .social-grid { grid-template-columns: 1fr; }
-            .publications-container, .contact-container { padding: 20px; }
+            .publications-container, .contact-container, .event-container { padding: 20px; }
+
+            .timer-grid {
+                gap: 5px;
+            }
+
+            .timer-box {
+                min-width: 58px;
+                padding: 12px 8px;
+                border-radius: 15px;
+            }
+
+            .timer-sep {
+                padding-top: 11px;
+            }
+
+            .timer-label {
+                font-size: 0.72rem;
+            }
 
             footer {
                 flex-direction: column;
@@ -878,6 +1368,7 @@
             <div class="nav-indicator lg-lens-pill" id="navIndicator" data-lg="lens" data-lg-radius="999"></div>
             <a href="#home" class="nav-link active" data-section="about">Главная</a>
             <a href="#publications" class="nav-link" data-section="publications">Публикации</a>
+            <a href="#event" class="nav-link" id="navEventLink" data-section="event">Событие</a>
             <a href="#contact" class="nav-link" data-section="contact">Связь</a>
         </nav>
     </header>
@@ -910,6 +1401,117 @@
             </button>
         </section>
 
+        <section id="event">
+            <div class="event-header reveal">
+                <h2 class="section-title">Рождественское событие</h2>
+                <button class="beta-badge-btn lg-surface" id="betaBadgeBtn" data-lg="button" data-lg-radius="999" type="button" onclick="openBetaModal()">
+                    <span>Beta</span>
+                </button>
+            </div>
+
+            <div class="event-container reveal">
+                <div class="timer-wrap" id="eventTimerWrap">
+                    <div class="timer-grid">
+                        <div class="timer-unit">
+                            <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
+                                <span class="timer-num" id="cdDays">00</span>
+                            </div>
+                            <span class="timer-label" id="cdDaysLabel">дней</span>
+                        </div>
+                        <span class="timer-sep">:</span>
+                        <div class="timer-unit">
+                            <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
+                                <span class="timer-num" id="cdHours">00</span>
+                            </div>
+                            <span class="timer-label" id="cdHoursLabel">часов</span>
+                        </div>
+                        <span class="timer-sep">:</span>
+                        <div class="timer-unit">
+                            <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
+                                <span class="timer-num" id="cdMins">00</span>
+                            </div>
+                            <span class="timer-label" id="cdMinsLabel">минут</span>
+                        </div>
+                        <span class="timer-sep">:</span>
+                        <div class="timer-unit">
+                            <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
+                                <span class="timer-num" id="cdSecs">00</span>
+                            </div>
+                            <span class="timer-label" id="cdSecsLabel">секунд</span>
+                        </div>
+                    </div>
+                    <p class="timer-caption">осталось до Нового года</p>
+                </div>
+
+                <div class="new-year-banner lg-surface" id="newYearBanner" data-lg="card" data-lg-radius="24">
+                    <div class="new-year-title">С НОВЫМ ГОДОМ!</div>
+                    <div class="new-year-sub">Подарок разморожен - крутите колесо фортуны!</div>
+                </div>
+
+                <div class="gift-card ice-stage-5" id="giftCard">
+                    <div class="lg-gift-bg lg-surface" data-lg="card" data-lg-radius="24"></div>
+                    <span class="gift-card-badge" id="giftStageBadge">Заморожен во льду</span>
+
+                    <div class="ice-cube-wrap" aria-hidden="true">
+                        <div class="gift-glow-aura"></div>
+
+                        <svg class="gift-svg" viewBox="0 0 100 100" fill="none">
+                            <rect x="16" y="40" width="68" height="46" rx="10" fill="url(#giftBoxGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+                            <rect x="12" y="28" width="76" height="16" rx="6" fill="url(#giftLidGrad)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+                            <rect x="44" y="28" width="12" height="58" fill="url(#giftRibbonGrad)"/>
+                            <path d="M50 28 C36 10, 20 18, 30 28 C38 30, 46 29, 50 28 Z" fill="url(#giftRibbonGrad)"/>
+                            <path d="M50 28 C64 10, 80 18, 70 28 C62 30, 54 29, 50 28 Z" fill="url(#giftRibbonGrad)"/>
+                            <defs>
+                                <linearGradient id="giftBoxGrad" x1="16" y1="40" x2="84" y2="86" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#3b82f6"/>
+                                    <stop offset="100%" stop-color="#1e40af"/>
+                                </linearGradient>
+                                <linearGradient id="giftLidGrad" x1="12" y1="28" x2="88" y2="44" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#60a5fa"/>
+                                    <stop offset="100%" stop-color="#2563eb"/>
+                                </linearGradient>
+                                <linearGradient id="giftRibbonGrad" x1="44" y1="14" x2="56" y2="86" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#fff3b0"/>
+                                    <stop offset="45%" stop-color="#ffcc00"/>
+                                    <stop offset="100%" stop-color="#ff8c00"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+
+                        <div class="ice-shell">
+                            <div class="ice-frost-blur"></div>
+                            <svg class="ice-svg-overlay" viewBox="0 0 140 140" fill="none">
+                                <polygon points="10,14 55,10 26,48" fill="rgba(255,255,255,0.32)"/>
+                                <polygon points="102,12 132,18 118,54" fill="rgba(255,255,255,0.22)"/>
+                                <polygon points="18,128 74,132 42,102" fill="rgba(186,230,253,0.26)"/>
+                                <g class="ice-icicles" fill="rgba(224,242,254,0.68)">
+                                    <polygon points="14,0 24,0 19,18"/>
+                                    <polygon points="34,0 48,0 41,25"/>
+                                    <polygon points="62,0 74,0 68,16"/>
+                                    <polygon points="88,0 102,0 95,22"/>
+                                    <polygon points="114,0 126,0 120,15"/>
+                                </g>
+                                <g class="ice-cracks" stroke="rgba(255,255,255,0.82)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="22,18 44,44 36,68 58,86"/>
+                                    <polyline points="44,44 68,52 84,36"/>
+                                    <polyline points="114,24 96,54 108,78 88,104"/>
+                                    <polyline points="96,54 74,68 62,110"/>
+                                    <polyline points="28,116 52,98 76,112"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="gift-card-title">Подписка Плюс на случайное количество дней</div>
+                    <div class="gift-card-desc" id="giftCardDesc">Подарок вмёрз в ледяной куб и постепенно оттаивает ближе к Новому году.</div>
+
+                    <button class="gift-action-btn lg-surface is-locked" id="claimGiftBtn" data-lg="button" data-lg-radius="999" type="button" onclick="openWheelModal()">
+                        <span id="claimGiftBtnText">Заморожено до 1 января</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <section id="contact">
             <h2 class="section-title reveal">Связь</h2>
             <div class="contact-container reveal">
@@ -939,11 +1541,49 @@
         </div>
     </div>
 
+    <div class="modal-overlay odds-overlay" id="oddsModalOverlay" onclick="if(event.target===this) closeOddsModal()">
+        <div class="modal modal-odds plus-theme" id="oddsModal">
+            <div class="lg-modal-bg lg-surface" data-lg="card" data-lg-radius="26"></div>
+            <button class="modal-close lg-surface" id="oddsCloseBtn" data-lg="button" data-lg-radius="999" onclick="closeOddsModal()" aria-label="Закрыть"><span>✕</span></button>
+            <div class="modal-scroll" id="oddsModalScroll">
+                <div id="oddsModalContent">
+                    <h2 class="modal-title">🎯 Шансы выпадения</h2>
+                    <div class="odds-list">
+                        <div class="odds-row is-legendary">
+                            <span class="odds-days">14 дней Плюс</span>
+                            <span class="odds-chance">Самый меньший (4%)</span>
+                        </div>
+                        <div class="odds-row">
+                            <span class="odds-days">10 дней Плюс</span>
+                            <span class="odds-chance">Маленький (9%)</span>
+                        </div>
+                        <div class="odds-row">
+                            <span class="odds-days">7 дней Плюс</span>
+                            <span class="odds-chance">Редкий (17%)</span>
+                        </div>
+                        <div class="odds-row">
+                            <span class="odds-days">5 дней Плюс</span>
+                            <span class="odds-chance">Средний (28%)</span>
+                        </div>
+                        <div class="odds-row">
+                            <span class="odds-days">3 дня Плюс</span>
+                            <span class="odds-chance">Обычный (42%)</span>
+                        </div>
+                    </div>
+                    <button class="ghost-btn" id="oddsDoneBtn" onclick="closeOddsModal()">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="./glisse-glass.js"></script>
     <script>
         if ('scrollRestoration' in history) {
             history.scrollRestoration = 'manual';
         }
+
+        const IS_PUBLIC = false;
+        const EVENT_DEBUG_DAYS = null;
 
         const CONFIG = {
             publications: [
@@ -966,15 +1606,29 @@
             { code: 'BDGIFT2KD9DM4L2BTK', isWork: false, days: 36 }
         ];
 
+        const WHEEL_SEGMENTS = [
+            { days: 3, label: '3 дня', weight: 42, colorA: '#1e3a8a', colorB: '#1d4ed8' },
+            { days: 5, label: '5 дней', weight: 28, colorA: '#0f766e', colorB: '#0284c7' },
+            { days: 7, label: '7 дней', weight: 17, colorA: '#4338ca', colorB: '#6366f1' },
+            { days: 10, label: '10 дней', weight: 9, colorA: '#9a3412', colorB: '#ea580c' },
+            { days: 14, label: '14 дней', weight: 4, colorA: '#b45309', colorB: '#f59e0b' }
+        ];
+
         const TG_CHANNEL_URL = 'https://t.me/DanyNet/8';
         const TG_DM_URL = 'https://t.me/DanyNet?direct';
+        const NY_CLAIMED_KEY = 'dany_ny2027_claimed';
 
         let showingAllPublications = false;
         const visibleLimit = 3;
         let currentActiveSection = 'about';
         let currentPubsTab = 'regular';
         let modalCloseTimer = null;
+        let oddsCloseTimer = null;
         let lastPlusActive = null;
+        let lastCanSeeEvent = null;
+        let wheelAngle = 0;
+        let isWheelSpinning = false;
+        let wheelSpinRaf = 0;
 
         function bindModalPullables() {
             GlisseGlass.refresh(document.getElementById('modalOverlay'));
@@ -1021,9 +1675,15 @@
             return { code: code, expiry: expiry };
         }
 
+        function isEventVisible() {
+            return IS_PUBLIC || Boolean(getPlusStatus());
+        }
+
         function updatePlusUI() {
             const status = getPlusStatus();
             const isActive = Boolean(status);
+            const canSeeEvent = IS_PUBLIC || isActive;
+
             if (isActive) {
                 document.body.classList.add('plus-active');
                 document.getElementById('footerSubLabel').textContent = 'Плюс активен';
@@ -1036,12 +1696,369 @@
                     currentPubsTab = 'regular';
                 }
             }
-            if (lastPlusActive !== isActive) {
+
+            const navEventLink = document.getElementById('navEventLink');
+            const eventSection = document.getElementById('event');
+            const betaBadge = document.getElementById('betaBadgeBtn');
+
+            navEventLink.style.display = canSeeEvent ? '' : 'none';
+            eventSection.style.display = canSeeEvent ? '' : 'none';
+            betaBadge.style.display = IS_PUBLIC ? 'none' : '';
+
+            if (!canSeeEvent && currentActiveSection === 'event') {
+                goToSection('about', false);
+            }
+
+            if (lastPlusActive !== isActive || lastCanSeeEvent !== canSeeEvent) {
                 lastPlusActive = isActive;
+                lastCanSeeEvent = canSeeEvent;
                 renderPublications();
                 updatePubsTabIndicator();
+                updateIndicator(currentActiveSection);
                 GlisseGlass.refresh();
             }
+        }
+
+        function pluralRu(n, forms) {
+            const n100 = Math.abs(n) % 100;
+            const n10 = n100 % 10;
+            if (n100 >= 11 && n100 <= 19) return forms[2];
+            if (n10 === 1) return forms[0];
+            if (n10 >= 2 && n10 <= 4) return forms[1];
+            return forms[2];
+        }
+
+        function getEventRemainingMs() {
+            if (EVENT_DEBUG_DAYS !== null) {
+                return Math.max(0, EVENT_DEBUG_DAYS * 86400000);
+            }
+            const now = new Date();
+            if (now.getMonth() === 0) {
+                return 0;
+            }
+            const target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+            return Math.max(0, target.getTime() - now.getTime());
+        }
+
+        function hasClaimedNewYearGift() {
+            return localStorage.getItem(NY_CLAIMED_KEY) === '1';
+        }
+
+        function updateEventState() {
+            const ms = getEventRemainingMs();
+            const timerWrap = document.getElementById('eventTimerWrap');
+            const nyBanner = document.getElementById('newYearBanner');
+            const giftCard = document.getElementById('giftCard');
+            const giftBadge = document.getElementById('giftStageBadge');
+            const giftDesc = document.getElementById('giftCardDesc');
+            const claimBtn = document.getElementById('claimGiftBtn');
+            const claimBtnText = document.getElementById('claimGiftBtnText');
+
+            if (ms <= 0) {
+                timerWrap.style.display = 'none';
+                nyBanner.classList.add('is-visible');
+            } else {
+                timerWrap.style.display = 'flex';
+                nyBanner.classList.remove('is-visible');
+
+                const totalSecs = Math.floor(ms / 1000);
+                const days = Math.floor(totalSecs / 86400);
+                const hours = Math.floor((totalSecs % 86400) / 3600);
+                const mins = Math.floor((totalSecs % 3600) / 60);
+                const secs = totalSecs % 60;
+
+                document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+                document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+                document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+
+                document.getElementById('cdDaysLabel').textContent = pluralRu(days, ['день', 'дня', 'дней']);
+                document.getElementById('cdHoursLabel').textContent = pluralRu(hours, ['час', 'часа', 'часов']);
+                document.getElementById('cdMinsLabel').textContent = pluralRu(mins, ['минута', 'минуты', 'минут']);
+                document.getElementById('cdSecsLabel').textContent = pluralRu(secs, ['секунда', 'секунды', 'секунд']);
+            }
+
+            const daysExact = ms / 86400000;
+            giftCard.classList.remove('ice-stage-5', 'ice-stage-4', 'ice-stage-3', 'ice-stage-2', 'ice-stage-1', 'ice-stage-0', 'is-thawed');
+
+            if (ms <= 0) {
+                giftCard.classList.add('ice-stage-0', 'is-thawed');
+                if (hasClaimedNewYearGift()) {
+                    giftBadge.textContent = 'Подарок получен';
+                    giftDesc.textContent = 'Вы уже забрали свой новогодний приз! Повторное получение недоступно.';
+                    claimBtn.className = 'gift-action-btn lg-surface is-claimed';
+                    claimBtnText.textContent = 'Получено';
+                } else {
+                    giftBadge.textContent = 'Разморожен!';
+                    giftDesc.textContent = 'Лёд полностью растаял. Нажмите кнопку ниже, чтобы покрутить колесо фортуны!';
+                    claimBtn.className = 'gift-action-btn lg-surface is-claimable';
+                    claimBtnText.textContent = 'Получить';
+                }
+            } else {
+                claimBtn.className = 'gift-action-btn lg-surface is-locked';
+                claimBtnText.textContent = 'Заморожено до 1 января';
+                if (daysExact >= 20) {
+                    giftCard.classList.add('ice-stage-5');
+                    giftBadge.textContent = 'Ледяной куб (20+ дней)';
+                    giftDesc.textContent = 'Подарок полностью скован толстым льдом и ждёт приближения Нового года.';
+                } else if (daysExact >= 15) {
+                    giftCard.classList.add('ice-stage-4');
+                    giftBadge.textContent = 'Тает (15-20 дней)';
+                    giftDesc.textContent = 'Лёд начинает слегка подтаивать, внутри уже просвечивает подарок.';
+                } else if (daysExact >= 10) {
+                    giftCard.classList.add('ice-stage-3');
+                    giftBadge.textContent = 'Трещины во льду (10-15 дней)';
+                    giftDesc.textContent = 'По поверхности ледяного куба пошли заметные трещины.';
+                } else if (daysExact >= 5) {
+                    giftCard.classList.add('ice-stage-2');
+                    giftBadge.textContent = 'Сильно подтаял (5-10 дней)';
+                    giftDesc.textContent = 'Осталась лишь тонкая корка льда, подарок уже почти свободен.';
+                } else {
+                    giftCard.classList.add('ice-stage-1');
+                    giftBadge.textContent = 'Почти разморозился (1-5 дней)';
+                    giftDesc.textContent = 'Совсем скоро 1 января - лёд вот-вот исчезнет окончательно!';
+                }
+            }
+        }
+
+        function openBetaModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.add('plus-theme');
+            content.innerHTML = `
+                <h2 class="modal-title">🧪 Что такое Beta?</h2>
+                <p class="beta-text">
+                    <b>Beta</b> - это бета-функция, которая видна только для пользователей с подпиской Плюс и находится на стадии разработки.
+                </p>
+                <p class="beta-text">
+                    Я выкатил её заранее, чтобы вы могли одними из первых пощупать дизайн новогоднего события, таймер и ледяной подарок, пока всё ещё допиливается. Как только закончу последние штрихи, вкладка станет доступна всем посетителям сайта, а эта плашка пропадет.
+                </p>
+                <button class="ghost-btn" onclick="closeModal()">Понятно</button>
+            `;
+            document.getElementById('modalScroll').scrollTop = 0;
+            document.getElementById('modalOverlay').classList.add('active');
+            bindModalPullables();
+        }
+
+        function drawWheel(angle) {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = 268;
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            if (canvas.width !== size * dpr) {
+                canvas.width = size * dpr;
+                canvas.height = size * dpr;
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, size, size);
+
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = size / 2 - 6;
+            const n = WHEEL_SEGMENTS.length;
+            const slice = (Math.PI * 2) / n;
+
+            for (let i = 0; i < n; i++) {
+                const seg = WHEEL_SEGMENTS[i];
+                const start = angle + i * slice;
+                const end = start + slice;
+                const mid = start + slice / 2;
+
+                const grad = ctx.createRadialGradient(cx, cy, 18, cx, cy, radius);
+                grad.addColorStop(0, seg.colorA);
+                grad.addColorStop(1, seg.colorB);
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, start, end);
+                ctx.closePath();
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(mid);
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+                ctx.shadowBlur = 4;
+                ctx.fillText(seg.label, radius - 18, 0);
+                ctx.restore();
+            }
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+            const hubGrad = ctx.createLinearGradient(cx - 22, cy - 22, cx + 22, cy + 22);
+            hubGrad.addColorStop(0, '#ffffff');
+            hubGrad.addColorStop(0.5, '#ffcc00');
+            hubGrad.addColorStop(1, '#ff8c00');
+            ctx.fillStyle = hubGrad;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.stroke();
+        }
+
+        function pickWeightedSegmentIndex() {
+            const total = WHEEL_SEGMENTS.reduce((acc, s) => acc + s.weight, 0);
+            let r = Math.random() * total;
+            for (let i = 0; i < WHEEL_SEGMENTS.length; i++) {
+                r -= WHEEL_SEGMENTS[i].weight;
+                if (r <= 0) return i;
+            }
+            return 0;
+        }
+
+        function grantNewYearPlusDays(days) {
+            const now = Date.now();
+            const current = getPlusStatus();
+            const baseTime = current ? Math.max(now, current.expiry) : now;
+            const nextExpiry = baseTime + days * 86400000;
+            if (!localStorage.getItem('dany_plus_code')) {
+                localStorage.setItem('dany_plus_code', 'NY2027_WHEEL');
+            }
+            localStorage.setItem('dany_plus_expiry', String(nextExpiry));
+            localStorage.setItem(NY_CLAIMED_KEY, '1');
+            return Boolean(current);
+        }
+
+        function openWheelModal() {
+            if (getEventRemainingMs() > 0 || hasClaimedNewYearGift()) return;
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.add('plus-theme');
+
+            wheelAngle = -Math.PI / 2 - (Math.PI * 2) / WHEEL_SEGMENTS.length / 2;
+            isWheelSpinning = false;
+
+            content.innerHTML = `
+                <h2 class="modal-title">🎡 Новогоднее колесо</h2>
+                <div class="wheel-wrap">
+                    <div class="wheel-stage">
+                        <svg class="wheel-pointer" viewBox="0 0 26 30" fill="none">
+                            <path d="M13 28 L2 6 C0.5 3 2.5 0 6 0 L20 0 C23.5 0 25.5 3 24 6 Z" fill="url(#ptrGrad)" stroke="#ffffff" stroke-width="1.5"/>
+                            <defs>
+                                <linearGradient id="ptrGrad" x1="13" y1="0" x2="13" y2="28" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#fff8dc"/>
+                                    <stop offset="50%" stop-color="#ffcc00"/>
+                                    <stop offset="100%" stop-color="#ff8c00"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <canvas id="wheelCanvas" width="268" height="268"></canvas>
+                    </div>
+                    <div class="wheel-result" id="wheelResult"></div>
+                    <div class="wheel-actions">
+                        <button class="gold-btn" id="spinWheelBtn" onclick="spinWheel()">Прокрутить</button>
+                        <div class="wheel-secondary-row">
+                            <button class="ghost-btn" id="wheelOddsBtn" onclick="openOddsModal()">Шансы</button>
+                            <button class="ghost-btn" id="wheelCloseBtn" onclick="closeModal()">Закрыть</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modalScroll').scrollTop = 0;
+            document.getElementById('modalOverlay').classList.add('active');
+            requestAnimationFrame(() => drawWheel(wheelAngle));
+            bindModalPullables();
+        }
+
+        function spinWheel() {
+            if (isWheelSpinning || hasClaimedNewYearGift()) return;
+            isWheelSpinning = true;
+
+            const spinBtn = document.getElementById('spinWheelBtn');
+            const resultBox = document.getElementById('wheelResult');
+            if (spinBtn) {
+                spinBtn.disabled = true;
+                spinBtn.textContent = 'Крутится...';
+            }
+
+            const winIdx = pickWeightedSegmentIndex();
+            const winSeg = WHEEL_SEGMENTS[winIdx];
+            const wasActiveBefore = grantNewYearPlusDays(winSeg.days);
+            updateEventState();
+
+            const slice = (Math.PI * 2) / WHEEL_SEGMENTS.length;
+            const jitter = (Math.random() - 0.5) * slice * 0.55;
+            const desiredMod = ((-Math.PI / 2 - (winIdx + 0.5) * slice + jitter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            const deltaMod = ((desiredMod - currentMod) + Math.PI * 2) % (Math.PI * 2);
+            const startAngle = wheelAngle;
+            const targetAngle = startAngle + Math.PI * 2 * 6 + deltaMod;
+
+            const duration = 4200;
+            const startTime = performance.now();
+
+            function step(now) {
+                const t = Math.min(1, (now - startTime) / duration);
+                const ease = 1 - Math.pow(1 - t, 4.2);
+                wheelAngle = startAngle + (targetAngle - startAngle) * ease;
+                drawWheel(wheelAngle);
+
+                if (t < 1) {
+                    wheelSpinRaf = requestAnimationFrame(step);
+                } else {
+                    isWheelSpinning = false;
+                    updatePlusUI();
+                    updateEventState();
+                    if (spinBtn) {
+                        spinBtn.style.display = 'none';
+                    }
+                    if (resultBox) {
+                        const verb = wasActiveBefore ? 'продлена ещё на' : 'активирована на';
+                        resultBox.innerHTML = `🎉 Поздравляем! Вам выпало <b>${winSeg.label}</b>!<br>Подписка Плюс ${verb} <b>${winSeg.label}</b>.`;
+                        resultBox.classList.add('is-shown');
+                    }
+                }
+            }
+
+            wheelSpinRaf = requestAnimationFrame(step);
+        }
+
+        function openOddsModal() {
+            const overlay = document.getElementById('oddsModalOverlay');
+            clearTimeout(oddsCloseTimer);
+            overlay.classList.remove('closing');
+            document.getElementById('oddsModalScroll').scrollTop = 0;
+            overlay.classList.add('active');
+            GlisseGlass.refresh(overlay);
+            const doneBtn = document.getElementById('oddsDoneBtn');
+            doneBtn.classList.add('lg-surface');
+            doneBtn.dataset.lg = 'button';
+            doneBtn.dataset.lgRadius = '999';
+            GlisseGlass.attachPullable(doneBtn, {
+                holdDelay: 100,
+                maxAnchorShift: 5,
+                maxStretchX: 0.045,
+                maxStretchY: 0.14,
+                baseScale: 1.02
+            });
+            GlisseGlass.refresh(overlay);
+        }
+
+        function closeOddsModal() {
+            const overlay = document.getElementById('oddsModalOverlay');
+            if (!overlay.classList.contains('active') || overlay.classList.contains('closing')) return;
+            clearTimeout(oddsCloseTimer);
+            overlay.classList.remove('active');
+            overlay.classList.add('closing');
+            oddsCloseTimer = setTimeout(() => {
+                overlay.classList.remove('closing');
+            }, 250);
         }
 
         function formatDateRu(date) {
@@ -1329,6 +2346,7 @@
         }
 
         function closeModal() {
+            if (isWheelSpinning) return;
             const overlay = document.getElementById('modalOverlay');
             const modal = document.getElementById('modal');
             if (!overlay.classList.contains('active') || overlay.classList.contains('closing')) return;
@@ -1631,7 +2649,7 @@
             });
         }
 
-        const sections = ['about', 'publications', 'contact'];
+        const sections = ['about', 'publications', 'event', 'contact'];
         const navLinks = document.querySelectorAll('.nav-link');
         const indicator = document.getElementById('navIndicator');
         const nav = document.getElementById('nav');
@@ -1655,7 +2673,7 @@
 
         function updateIndicator(sectionId) {
             const activeLink = document.querySelector(`.nav-link[data-section="${sectionId}"]`);
-            if (!activeLink) return;
+            if (!activeLink || activeLink.offsetWidth === 0) return;
             navLinks.forEach(l => l.classList.remove('active'));
             activeLink.classList.add('active');
             const navRect = nav.getBoundingClientRect();
@@ -1673,6 +2691,7 @@
             const scrollPos = window.scrollY + window.innerHeight * 0.45;
             let current = 'about';
             for (let i = sections.length - 1; i >= 0; i--) {
+                if (sections[i] === 'event' && !isEventVisible()) continue;
                 const sec = document.getElementById(sections[i]);
                 if (sec && sec.offsetTop <= scrollPos) {
                     current = sections[i];
@@ -1685,9 +2704,12 @@
             }
         }
 
-        const sectionToHash = { about: 'home', publications: 'publications', contact: 'contact' };
+        const sectionToHash = { about: 'home', publications: 'publications', event: 'event', contact: 'contact' };
 
         function goToSection(sectionId, smooth) {
+            if (sectionId === 'event' && !isEventVisible()) {
+                sectionId = 'about';
+            }
             currentActiveSection = sectionId;
             updateIndicator(sectionId);
             armScrollLock();
@@ -1715,9 +2737,26 @@
                 setTimeout(handleHash, 300);
                 return;
             }
-            const sectionId = ['publications', 'contact'].includes(hash.slice(1)) ? hash.slice(1) : 'about';
+            const target = hash.slice(1);
+            let sectionId = 'about';
+            if (target === 'publications' || target === 'contact') {
+                sectionId = target;
+            } else if (target === 'event' && isEventVisible()) {
+                sectionId = 'event';
+            }
             goToSection(sectionId, false);
         }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const oddsOverlay = document.getElementById('oddsModalOverlay');
+                if (oddsOverlay.classList.contains('active')) {
+                    closeOddsModal();
+                } else {
+                    closeModal();
+                }
+            }
+        });
 
         window.addEventListener('hashchange', handleHash);
         window.addEventListener('scroll', trackScroll, { passive: true });
@@ -1730,17 +2769,33 @@
         );
 
         setInterval(updatePlusUI, 60000);
+        setInterval(updateEventState, 1000);
 
         function init() {
             initBgCanvas();
             renderSocialLinks();
             updatePlusUI();
+            updateEventState();
 
             GlisseGlass.refresh();
             GlisseGlass.attachPullable(document.getElementById('logoBtn'), { holdDelay: 100 });
             GlisseGlass.attachPullable(document.getElementById('showMoreBtn'), { holdDelay: 100 });
             GlisseGlass.attachPullable(document.getElementById('footerSubBtn'), { holdDelay: 100 });
+            GlisseGlass.attachPullable(document.getElementById('betaBadgeBtn'), {
+                holdDelay: 95,
+                maxAnchorShift: 6,
+                maxStretchX: 0.16,
+                maxStretchY: 0.16
+            });
+            GlisseGlass.attachPullable(document.getElementById('claimGiftBtn'), { holdDelay: 100 });
             GlisseGlass.attachPullable(document.getElementById('modalCloseBtn'), {
+                holdDelay: 95,
+                maxAnchorShift: 7,
+                maxStretchX: 0.22,
+                maxStretchY: 0.22,
+                pullRange: 60
+            });
+            GlisseGlass.attachPullable(document.getElementById('oddsCloseBtn'), {
                 holdDelay: 95,
                 maxAnchorShift: 7,
                 maxStretchX: 0.22,
@@ -1772,4 +2827,4 @@
         init();
     </script>
 </body>
-</html> 
+</html>
