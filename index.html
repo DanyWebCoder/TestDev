@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -35,7 +35,11 @@
 
         .bg-ambient {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100lvh;
             pointer-events: none;
             z-index: 0;
             background:
@@ -52,9 +56,11 @@
 
         #bgCanvas {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
             width: 100%;
-            height: 100%;
+            height: 100vh;
+            height: 100lvh;
             pointer-events: none;
             z-index: 0;
         }
@@ -329,14 +335,23 @@
             transition:
                 opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-                background 0.25s ease,
-                box-shadow 0.25s ease;
+                background 0.22s ease,
+                box-shadow 0.22s ease;
         }
 
         .publication-card.is-revealed,
         .social-card.is-revealed {
             opacity: 1;
             transform: translate3d(0, 0, 0);
+        }
+
+        .publication-card.is-settled,
+        .social-card.is-settled {
+            transition-delay: 0ms !important;
+            transition:
+                background 0.2s ease,
+                transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.2s ease;
         }
 
         .publication-card.plus-card {
@@ -413,19 +428,31 @@
         footer {
             position: relative;
             z-index: 1;
-            padding: 32px 24px;
+            padding: 32px 24px 40px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             border-top: 1px solid rgba(255, 255, 255, 0.06);
             max-width: 1200px;
             margin: 0 auto;
             width: 100%;
-            gap: 15px;
+            gap: 16px;
+        }
+
+        .footer-left {
+            padding-top: 2px;
         }
 
         .footer-left a { color: var(--accent); text-decoration: none; font-weight: 600; transition: opacity 0.25s ease; }
-        .footer-right { color: var(--text-secondary); font-size: 0.9rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+        .footer-right {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+        }
 
         .footer-sub-btn {
             color: #ffd180;
@@ -462,16 +489,16 @@
             transform: translate3d(0, 0, 0);
         }
 
-        .publication-card.is-revealed:hover {
+        .publication-card.is-settled:hover {
             background: rgba(20, 34, 68, 0.46);
             transform: translate3d(0, -4px, 0);
         }
 
-        .publication-card.plus-card.is-revealed:hover {
+        .publication-card.plus-card.is-settled:hover {
             background: rgba(45, 28, 12, 0.48);
         }
 
-        .social-card.is-revealed:hover {
+        .social-card.is-settled:hover {
             background: rgba(22, 38, 76, 0.48);
         }
 
@@ -481,11 +508,11 @@
         html.hover-off .logo:hover { background: var(--lg-tint-btn); }
         html.hover-off nav a:hover { color: var(--text-secondary); }
         html.hover-off nav a.active:hover { color: #ffffff; }
-        html.hover-off .publication-card.is-revealed:hover { background: rgba(12, 20, 40, 0.32); transform: translate3d(0, 0, 0); }
-        html.hover-off .publication-card.plus-card.is-revealed:hover { background: rgba(30, 20, 10, 0.36); }
+        html.hover-off .publication-card.is-settled:hover { background: rgba(12, 20, 40, 0.32); transform: translate3d(0, 0, 0); }
+        html.hover-off .publication-card.plus-card.is-settled:hover { background: rgba(30, 20, 10, 0.36); }
         html.hover-off .show-more-btn:hover { background: var(--lg-tint-btn); color: #93c5fd; }
         html.hover-off .show-more-btn.plus-mode:hover { background: rgba(34, 22, 10, 0.45); color: #ffcc66; }
-        html.hover-off .social-card.is-revealed:hover { background: rgba(12, 20, 40, 0.32); }
+        html.hover-off .social-card.is-settled:hover { background: rgba(12, 20, 40, 0.32); }
         html.hover-off .footer-left a:hover { opacity: 1; }
         html.hover-off .footer-sub-btn:hover { background: rgba(34, 22, 10, 0.45); color: #ffd180; }
 
@@ -812,11 +839,15 @@
 
             footer {
                 flex-direction: column;
-                gap: 15px;
+                align-items: center;
+                gap: 12px;
                 text-align: center;
+                padding: 28px 20px 38px;
             }
 
-            .footer-right { justify-content: center; }
+            .footer-right {
+                align-items: center;
+            }
         }
     </style>
 </head>
@@ -1411,15 +1442,19 @@
             cards.forEach((card, i) => {
                 if (i < visibleLimit) return;
                 if (showingAllPublications) {
-                    card.classList.remove('hidden', 'is-revealed');
+                    card.classList.remove('hidden', 'is-revealed', 'is-settled');
                     card.style.transitionDelay = `${(i - visibleLimit) * 75}ms`;
                     requestAnimationFrame(() => {
                         requestAnimationFrame(() => {
                             card.classList.add('is-revealed');
+                            setTimeout(() => {
+                                card.style.transitionDelay = '0ms';
+                                card.classList.add('is-settled');
+                            }, 700);
                         });
                     });
                 } else {
-                    card.classList.remove('is-revealed');
+                    card.classList.remove('is-revealed', 'is-settled');
                     card.classList.add('hidden');
                 }
             });
@@ -1453,41 +1488,63 @@
             let W = 0, H = 0, dpr = 1;
             const dots = [];
 
-            function resize() {
+            function buildDots(w, h) {
+                dots.length = 0;
+                for (let i = 0; i < 110; i++) {
+                    dots.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        r: 1.2 + Math.random() * 1.2,
+                        baseO: 0.16 + Math.random() * 0.28,
+                        p1: Math.random() * Math.PI * 2,
+                        p2: Math.random() * Math.PI * 2,
+                        p3: Math.random() * Math.PI * 2,
+                        s1: 0.00018 + Math.random() * 0.00018,
+                        s2: 0.00014 + Math.random() * 0.00014,
+                        a1: 7 + Math.random() * 6,
+                        a2: 4 + Math.random() * 4
+                    });
+                }
+            }
+
+            function resize(force) {
+                const newW = canvas.clientWidth || window.innerWidth;
+                const newH = canvas.clientHeight || window.innerHeight;
+                const dw = Math.abs(newW - W);
+                const dh = Math.abs(newH - H);
+                if (!force && dw < 2 && dh < 160) {
+                    return;
+                }
+                const prevW = W;
+                const prevH = H;
                 dpr = Math.min(2, window.devicePixelRatio || 1);
-                W = window.innerWidth;
-                H = window.innerHeight;
+                W = newW;
+                H = newH;
                 canvas.width = W * dpr;
                 canvas.height = H * dpr;
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (dots.length === 0) {
+                    buildDots(W, H);
+                } else if (prevW > 0 && prevH > 0 && dw >= 2) {
+                    const scaleX = W / prevW;
+                    const scaleY = H / prevH;
+                    for (let i = 0; i < dots.length; i++) {
+                        dots[i].x *= scaleX;
+                        dots[i].y *= scaleY;
+                    }
+                }
             }
 
-            resize();
-            window.addEventListener('resize', resize, { passive: true });
-
-            for (let i = 0; i < 110; i++) {
-                dots.push({
-                    x: Math.random(),
-                    y: Math.random(),
-                    r: 1.2 + Math.random() * 1.2,
-                    baseO: 0.16 + Math.random() * 0.28,
-                    p1: Math.random() * Math.PI * 2,
-                    p2: Math.random() * Math.PI * 2,
-                    p3: Math.random() * Math.PI * 2,
-                    s1: 0.00018 + Math.random() * 0.00018,
-                    s2: 0.00014 + Math.random() * 0.00014,
-                    a1: 7 + Math.random() * 6,
-                    a2: 4 + Math.random() * 4
-                });
-            }
+            resize(true);
+            window.addEventListener('resize', () => resize(false), { passive: true });
 
             function draw(t) {
                 ctx.clearRect(0, 0, W, H);
                 const isPlus = document.body.classList.contains('plus-active');
                 for (let i = 0; i < dots.length; i++) {
                     const d = dots[i];
-                    const x = d.x * W + Math.sin(t * d.s1 + d.p1) * d.a1 + Math.sin(t * d.s2 + d.p2) * d.a2;
-                    const y = d.y * H + Math.cos(t * d.s1 * 0.9 + d.p2) * d.a1 + Math.cos(t * d.s2 * 1.1 + d.p3) * d.a2;
+                    const x = d.x + Math.sin(t * d.s1 + d.p1) * d.a1 + Math.sin(t * d.s2 + d.p2) * d.a2;
+                    const y = d.y + Math.cos(t * d.s1 * 0.9 + d.p2) * d.a1 + Math.cos(t * d.s2 * 1.1 + d.p3) * d.a2;
                     const o = d.baseO + 0.18 * (0.5 + 0.5 * Math.sin(t * d.s1 + d.p3));
                     ctx.fillStyle = isPlus && i % 4 === 0
                         ? `rgba(255, 165, 30, ${o.toFixed(3)})`
@@ -1505,8 +1562,15 @@
         const revealObserver = new IntersectionObserver((entries) => {
             entries.forEach(e => {
                 if (e.isIntersecting) {
-                    e.target.classList.add('is-revealed');
-                    revealObserver.unobserve(e.target);
+                    const el = e.target;
+                    el.classList.add('is-revealed');
+                    revealObserver.unobserve(el);
+                    if (el.classList.contains('publication-card') || el.classList.contains('social-card')) {
+                        setTimeout(() => {
+                            el.style.transitionDelay = '0ms';
+                            el.classList.add('is-settled');
+                        }, 650);
+                    }
                 }
             });
         }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
@@ -1526,14 +1590,21 @@
             document.documentElement.classList.toggle('hover-off', off);
         }
 
+        const hoverSelector = '.publication-card, .social-card, .show-more-btn, nav a, .logo, .footer-left a, .footer-sub-btn, .pubs-tab';
+
         window.addEventListener('scroll', () => setHoverOff(true), { passive: true });
         window.addEventListener('mousemove', () => {
             if (!isTouch) setHoverOff(false);
         }, { passive: true });
+        window.addEventListener('pointerdown', (e) => {
+            if (!isTouch) return;
+            if (!e.target.closest(hoverSelector)) {
+                setHoverOff(true);
+            }
+        }, { passive: true });
         window.addEventListener('click', (e) => {
             if (!isTouch) return;
-            const hoverable = e.target.closest('.publication-card, .social-card, .show-more-btn, nav a, .logo, .footer-left a, .footer-sub-btn, .pubs-tab');
-            setHoverOff(!hoverable);
+            setHoverOff(!e.target.closest(hoverSelector));
         }, { passive: true });
 
         const sections = ['about', 'publications', 'contact'];
