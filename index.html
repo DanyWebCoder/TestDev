@@ -2030,10 +2030,17 @@
                     }
                 }
             } else {
+                const code = localStorage.getItem('dany_plus_code');
+                const matched = GIFT_CODES.find(g => g.code === code);
                 for (let i = 0; i < list.length; i++) {
                     const item = list[i];
                     if (item && typeof item.activatedAt === 'number' && item.activatedAt > now) {
                         item.activatedAt = now;
+                        dirty = true;
+                    }
+                    if (item && item.method === 'Событие' && item.extendedFrom && !item.baseDays) {
+                        const other = list.find((o, idx) => idx !== i && o && typeof o.days === 'number');
+                        item.baseDays = matched ? matched.days : (other ? other.days : 30);
                         dirty = true;
                     }
                 }
@@ -2047,11 +2054,12 @@
             return list;
         }
 
-        function addActivationHistory(method, days, activatedAt, expiresAt, extendedFrom = null) {
+        function addActivationHistory(method, days, activatedAt, expiresAt, extendedFrom = null, baseDays = null) {
             const list = getActivationHistory();
             list.unshift({
                 method: method,
                 days: days,
+                baseDays: baseDays,
                 activatedAt: activatedAt,
                 expiresAt: expiresAt,
                 extendedFrom: extendedFrom
@@ -2354,6 +2362,19 @@
         function grantNewYearPlusDays(days) {
             const now = Date.now();
             const current = getPlusStatus();
+            let baseDays = null;
+            if (current) {
+                const list = getActivationHistory();
+                const prevActive = list.find((it) => it && typeof it.expiresAt === 'number' && now < it.expiresAt);
+                const matchedCode = GIFT_CODES.find((g) => g.code === current.code);
+                if (prevActive && typeof prevActive.days === 'number') {
+                    baseDays = prevActive.baseDays ? prevActive.baseDays + prevActive.days : prevActive.days;
+                } else if (matchedCode) {
+                    baseDays = matchedCode.days;
+                } else {
+                    baseDays = Math.max(1, Math.round((current.expiry - now) / 86400000));
+                }
+            }
             const baseTime = current ? Math.max(now, current.expiry) : now;
             const nextExpiry = baseTime + days * 86400000;
             if (!localStorage.getItem('dany_plus_code')) {
@@ -2361,7 +2382,7 @@
             }
             localStorage.setItem('dany_plus_expiry', String(nextExpiry));
             localStorage.setItem(NY_CLAIMED_KEY, '1');
-            addActivationHistory('Событие', days, now, nextExpiry, current ? current.expiry : null);
+            addActivationHistory('Событие', days, now, nextExpiry, current ? current.expiry : null, baseDays);
             return Boolean(current);
         }
 
@@ -2516,7 +2537,9 @@
                     const isActiveItem = now < item.expiresAt;
                     const dayWord = pluralRu(item.days, ['день', 'дня', 'дней']);
                     const endLabel = isActiveItem ? 'Действует до' : 'Закончилась';
-                    const extNote = item.extendedFrom ? ' (добавлено к активной)' : '';
+                    const durationLabel = item.baseDays
+                        ? `${item.baseDays}+${item.days} ${dayWord}`
+                        : `${item.days} ${dayWord}`;
                     return `
                         <div class="history-item ${isActiveItem ? 'is-active' : ''}">
                             <div class="history-top">
@@ -2525,7 +2548,7 @@
                             </div>
                             <div class="history-meta">
                                 <span>Активирована: <b>${formatDateTimeRu(item.activatedAt)}</b></span>
-                                <span>Срок действия: <b>${item.days} ${dayWord}${extNote}</b></span>
+                                <span>Срок действия: <b>${durationLabel}</b></span>
                                 <span>${endLabel}: <b>${formatDateTimeRu(item.expiresAt)}</b></span>
                             </div>
                         </div>
