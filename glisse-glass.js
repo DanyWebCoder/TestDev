@@ -441,9 +441,9 @@
       if (activePointerId !== null) return;
       if (e.pointerType === "mouse") e.preventDefault();
 
-      const items = [...container.querySelectorAll(itemSelector)];
-      if (!items.length) return;
-
+      const items = [...container.querySelectorAll(itemSelector)].filter(
+  (it) => it.offsetWidth > 0 && it.offsetHeight > 0
+);
       const cRect = container.getBoundingClientRect();
       const metrics = items.map((it) => {
         const r = it.getBoundingClientRect();
