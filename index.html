@@ -162,7 +162,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 150px 20px 100px;
+            padding: 150px 20px 60px;
             text-align: center;
         }
 
@@ -246,7 +246,7 @@
             text-align: center;
         }
 
-        .publications-container, .contact-container, .event-container {
+        .publications-container, .contact-container {
             background: rgba(8, 14, 28, 0.24);
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
@@ -411,14 +411,105 @@
 
         .social-icon { font-size: 1.45rem; }
 
-        /* Event Section & Countdown */
+        /* Isolated Winter Event Stage (snow, tree, snowdrifts, garland live ONLY here) */
+        #event {
+            position: relative;
+            max-width: 100%;
+            padding: 100px 20px 140px;
+            margin: 20px auto 0;
+            overflow: hidden;
+        }
+
+        .event-snow-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 90%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 90%, transparent 100%);
+        }
+
+        .event-garland {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(1100px, 118%);
+            height: 76px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes bulbPulseA {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes bulbPulseB {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .g-bulb-a { animation: bulbPulseA 2.4s ease-in-out infinite; }
+        .g-bulb-b { animation: bulbPulseB 2.9s ease-in-out infinite; }
+
+        .event-scenery {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 220px;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .snowdrifts-svg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+        }
+
+        .xmas-tree-svg {
+            position: absolute;
+            right: max(3%, calc(50% - 490px));
+            bottom: 18px;
+            width: 155px;
+            height: 200px;
+            filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+        }
+
+        .xmas-tree-left-svg {
+            position: absolute;
+            left: max(2%, calc(50% - 500px));
+            bottom: 22px;
+            width: 105px;
+            height: 138px;
+            opacity: 0.88;
+            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+        }
+
+        .event-inner {
+            position: relative;
+            z-index: 4;
+            max-width: 920px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
         .event-header {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 14px;
             flex-wrap: wrap;
-            margin-bottom: 36px;
+            margin-bottom: 34px;
         }
 
         .event-header .section-title {
@@ -444,6 +535,7 @@
         }
 
         .event-container {
+            width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -477,7 +569,7 @@
             min-width: 82px;
             padding: 16px 14px;
             border-radius: 20px;
-            background: rgba(14, 26, 54, 0.38);
+            background: rgba(14, 26, 54, 0.42);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -515,7 +607,7 @@
 
         .new-year-banner {
             display: none;
-            padding: 24px 36px;
+            padding: 22px 36px;
             border-radius: 24px;
             background: linear-gradient(135deg, rgba(255, 220, 120, 0.16), rgba(255, 140, 0, 0.18), rgba(59, 130, 246, 0.18));
             text-align: center;
@@ -527,186 +619,131 @@
         }
 
         .new-year-title {
-            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-size: clamp(1.9rem, 5vw, 2.9rem);
             font-weight: 800;
             letter-spacing: 0.02em;
             background: linear-gradient(135deg, #ffffff 0%, #ffe082 45%, #ff9800 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 16px rgba(255, 165, 30, 0.45));
+            filter: drop-shadow(0 0 18px rgba(255, 165, 30, 0.45));
         }
 
-        .new-year-sub {
-            margin-top: 8px;
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-        }
-
-        /* Frozen Gift Card */
-        .gift-card {
+        /* 16:9 Horizontal Tablet/YouTube-style Promo Card + Full-Card Ice Overlay */
+        .promo-card {
             position: relative;
             width: 100%;
-            max-width: 480px;
-            border-radius: 24px;
-            padding: 28px 24px;
+            max-width: 660px;
+            aspect-ratio: 16 / 9;
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: 0 26px 70px rgba(0, 0, 0, 0.62);
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 18px;
-            text-align: center;
+            align-items: stretch;
         }
 
-        .lg-gift-bg {
+        .lg-promo-bg {
             position: absolute !important;
             inset: 0;
             border-radius: inherit;
             z-index: 0 !important;
             pointer-events: none;
-            background: rgba(12, 22, 44, 0.38);
-            --lg-rim-a: rgba(186, 230, 253, 0.52);
-            --lg-rim-b: rgba(125, 211, 252, 0.16);
-            --lg-rim-c: rgba(147, 197, 253, 0.35);
+            background:
+                radial-gradient(circle at 82% 28%, rgba(255, 195, 65, 0.44), transparent 48%),
+                radial-gradient(circle at 18% 82%, rgba(56, 189, 248, 0.34), transparent 52%),
+                radial-gradient(circle at 60% 90%, rgba(168, 85, 247, 0.28), transparent 55%),
+                linear-gradient(125deg, #0d1d44 0%, #162b63 45%, #2b1d4e 78%, #3c2112 100%);
+            --lg-rim-a: rgba(255, 255, 255, 0.65);
+            --lg-rim-b: rgba(147, 197, 253, 0.25);
+            --lg-rim-c: rgba(255, 180, 60, 0.45);
         }
 
-        .gift-card.is-thawed .lg-gift-bg {
-            background: rgba(28, 20, 10, 0.42);
-            --lg-rim-a: rgba(255, 245, 205, 0.65);
-            --lg-rim-b: rgba(255, 204, 0, 0.22);
-            --lg-rim-c: rgba(255, 140, 0, 0.46);
+        .promo-sparkles-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.85;
         }
 
-        .gift-card > *:not(.lg-gift-bg) {
+        .promo-inner {
             position: relative;
             z-index: 3;
-        }
-
-        .gift-card-badge {
-            font-size: 0.78rem;
-            font-weight: 600;
-            padding: 5px 12px;
-            border-radius: 999px;
-            background: rgba(125, 211, 252, 0.14);
-            color: #bae6fd;
-            border: 1px solid rgba(186, 230, 253, 0.25);
-        }
-
-        .gift-card.is-thawed .gift-card-badge {
-            background: rgba(255, 175, 40, 0.18);
-            color: #ffd180;
-            border-color: rgba(255, 180, 50, 0.35);
-        }
-
-        .ice-cube-wrap {
-            position: relative;
-            width: 146px;
-            height: 146px;
+            width: 100%;
+            padding: 30px 34px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            margin: 4px 0;
+            justify-content: space-between;
+            gap: 24px;
+            text-align: left;
         }
 
-        .gift-glow-aura {
-            position: absolute;
-            inset: 14px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(125, 211, 252, 0.26), transparent 70%);
-            filter: blur(12px);
-            transition: background 0.4s ease, transform 0.4s ease;
+        .promo-left {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            min-width: 0;
         }
 
-        .gift-card.is-thawed .gift-glow-aura {
-            background: radial-gradient(circle, rgba(255, 175, 40, 0.48), transparent 70%);
-            transform: scale(1.16);
+        .promo-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #fff3c4 0%, #ffcc00 45%, #ff8c00 100%);
+            color: #090d16;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            box-shadow: 0 4px 16px rgba(255, 160, 20, 0.4);
         }
 
-        .gift-svg {
-            position: relative;
-            z-index: 2;
-            width: 84px;
-            height: 84px;
-            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.4));
-            transition: transform 0.4s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.4s ease;
+        .promo-title {
+            font-size: clamp(1.45rem, 3.2vw, 2.05rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
         }
 
-        .gift-card.is-thawed .gift-svg {
-            transform: scale(1.08);
-            filter: drop-shadow(0 10px 24px rgba(255, 140, 0, 0.35));
+        .promo-title span {
+            background: linear-gradient(135deg, #ffffff 0%, #ffe082 55%, #ff9800 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        .ice-shell {
-            position: absolute;
-            inset: 4px;
-            z-index: 4;
-            border-radius: 26px;
-            pointer-events: none;
-            overflow: hidden;
-            transition: opacity 0.45s ease, transform 0.45s ease;
+        .promo-sub {
+            font-size: 0.96rem;
+            color: rgba(255, 255, 255, 0.82);
+            line-height: 1.45;
         }
 
-        .ice-frost-blur {
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(
-                145deg,
-                rgba(224, 242, 254, 0.56) 0%,
-                rgba(186, 230, 253, 0.36) 45%,
-                rgba(125, 211, 252, 0.48) 100%
-            );
-            border: 1.5px solid rgba(255, 255, 255, 0.72);
-            box-shadow:
-                inset 0 2px 14px rgba(255, 255, 255, 0.7),
-                inset 0 -10px 24px rgba(56, 189, 248, 0.42),
-                0 12px 30px rgba(56, 189, 248, 0.22);
+        .promo-end-countdown {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 13px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(255, 204, 0, 0.32);
+            color: #ffe082;
+            font-size: 0.84rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
         }
 
-        .ice-svg-overlay {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
+        .promo-end-countdown.is-visible {
+            display: inline-flex;
         }
 
-        .ice-stage-5 .ice-shell { opacity: 0.94; transform: scale(1); }
-        .ice-stage-5 .ice-frost-blur { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-        .ice-stage-5 .ice-cracks { opacity: 0; }
-        .ice-stage-5 .ice-icicles { opacity: 1; }
-
-        .ice-stage-4 .ice-shell { opacity: 0.78; transform: scale(0.99); }
-        .ice-stage-4 .ice-frost-blur { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-        .ice-stage-4 .ice-cracks { opacity: 0.35; }
-        .ice-stage-4 .ice-icicles { opacity: 0.8; }
-
-        .ice-stage-3 .ice-shell { opacity: 0.58; transform: scale(0.97); }
-        .ice-stage-3 .ice-frost-blur { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-        .ice-stage-3 .ice-cracks { opacity: 0.75; }
-        .ice-stage-3 .ice-icicles { opacity: 0.55; }
-
-        .ice-stage-2 .ice-shell { opacity: 0.38; transform: scale(0.95); }
-        .ice-stage-2 .ice-frost-blur { backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px); }
-        .ice-stage-2 .ice-cracks { opacity: 1; }
-        .ice-stage-2 .ice-icicles { opacity: 0.3; }
-
-        .ice-stage-1 .ice-shell { opacity: 0.20; transform: scale(0.92); }
-        .ice-stage-1 .ice-frost-blur { backdrop-filter: none; -webkit-backdrop-filter: none; }
-        .ice-stage-1 .ice-cracks { opacity: 0.9; }
-        .ice-stage-1 .ice-icicles { opacity: 0.1; }
-
-        .ice-stage-0 .ice-shell { opacity: 0; transform: scale(1.12); }
-
-        .gift-card-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            line-height: 1.35;
-        }
-
-        .gift-card-desc {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            line-height: 1.5;
-            max-width: 360px;
+        .promo-action-wrap {
+            margin-top: 4px;
         }
 
         .gift-action-btn {
@@ -714,34 +751,125 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            min-width: 200px;
-            padding: 13px 30px;
+            min-width: 175px;
+            padding: 12px 28px;
             border: none;
             border-radius: 999px;
-            font-size: 0.98rem;
+            font-size: 0.96rem;
             font-weight: 700;
             cursor: grab;
         }
 
         .gift-action-btn.is-locked {
-            background: rgba(148, 163, 184, 0.14);
-            color: rgba(226, 232, 240, 0.55);
+            background: rgba(15, 23, 42, 0.55);
+            color: rgba(226, 232, 240, 0.78);
             cursor: default;
             pointer-events: none;
         }
 
         .gift-action-btn.is-claimable {
-            background: linear-gradient(135deg, rgba(255, 240, 190, 0.88) 0%, rgba(255, 204, 0, 0.86) 42%, rgba(255, 140, 0, 0.90) 100%);
-            color: var(--dark-bg);
-            box-shadow: 0 10px 28px rgba(255, 140, 0, 0.32);
+            background: linear-gradient(135deg, rgba(255, 245, 205, 0.92) 0%, rgba(255, 204, 0, 0.9) 45%, rgba(255, 140, 0, 0.92) 100%);
+            color: #090d16;
+            box-shadow: 0 10px 28px rgba(255, 140, 0, 0.4);
         }
 
         .gift-action-btn.is-claimed {
-            background: rgba(34, 197, 94, 0.16);
+            background: rgba(34, 197, 94, 0.22);
             color: #86efac;
             cursor: default;
             pointer-events: none;
         }
+
+        .promo-right {
+            flex: 0 0 auto;
+            position: relative;
+            width: 185px;
+            height: 185px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .promo-gift-glow {
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 190, 60, 0.45), rgba(59, 130, 246, 0.22) 55%, transparent 72%);
+            filter: blur(12px);
+        }
+
+        .promo-gift-art {
+            position: relative;
+            z-index: 2;
+            width: 156px;
+            height: 156px;
+            filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.5));
+            animation: promoFloat 4.2s ease-in-out infinite;
+        }
+
+        @keyframes promoFloat {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(-7px) rotate(1.5deg); }
+        }
+
+        /* Full-card crystalline ice sheet covering the ENTIRE 16:9 promo card */
+        .promo-ice-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 9;
+            border-radius: inherit;
+            pointer-events: none;
+            overflow: hidden;
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .promo-ice-frost {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(255, 255, 255, 0.52), transparent 55%),
+                radial-gradient(ellipse at 85% 80%, rgba(186, 230, 253, 0.48), transparent 55%),
+                linear-gradient(135deg, rgba(224, 242, 254, 0.62) 0%, rgba(186, 230, 253, 0.36) 50%, rgba(125, 211, 252, 0.54) 100%);
+            box-shadow:
+                inset 0 0 38px rgba(255, 255, 255, 0.72),
+                inset 0 -14px 36px rgba(56, 189, 248, 0.45);
+            border: 2px solid rgba(255, 255, 255, 0.78);
+        }
+
+        .promo-ice-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ice-stage-5 .promo-ice-layer { opacity: 0.94; }
+        .ice-stage-5 .promo-ice-frost { backdrop-filter: blur(11px) saturate(110%); -webkit-backdrop-filter: blur(11px) saturate(110%); }
+        .ice-stage-5 .ice-cracks { opacity: 0; }
+        .ice-stage-5 .ice-icicles { opacity: 1; }
+
+        .ice-stage-4 .promo-ice-layer { opacity: 0.78; }
+        .ice-stage-4 .promo-ice-frost { backdrop-filter: blur(7px) saturate(110%); -webkit-backdrop-filter: blur(7px) saturate(110%); }
+        .ice-stage-4 .ice-cracks { opacity: 0.35; }
+        .ice-stage-4 .ice-icicles { opacity: 0.85; }
+
+        .ice-stage-3 .promo-ice-layer { opacity: 0.58; }
+        .ice-stage-3 .promo-ice-frost { backdrop-filter: blur(4px) saturate(108%); -webkit-backdrop-filter: blur(4px) saturate(108%); }
+        .ice-stage-3 .ice-cracks { opacity: 0.75; }
+        .ice-stage-3 .ice-icicles { opacity: 0.55; }
+
+        .ice-stage-2 .promo-ice-layer { opacity: 0.38; }
+        .ice-stage-2 .promo-ice-frost { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+        .ice-stage-2 .ice-cracks { opacity: 1; }
+        .ice-stage-2 .ice-icicles { opacity: 0.25; }
+
+        .ice-stage-1 .promo-ice-layer { opacity: 0.20; }
+        .ice-stage-1 .promo-ice-frost { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .ice-stage-1 .ice-cracks { opacity: 0.9; }
+        .ice-stage-1 .ice-icicles { opacity: 0.08; }
+
+        .ice-stage-0 .promo-ice-layer { opacity: 0; visibility: hidden; }
 
         /* Fortune Wheel Modal */
         .wheel-wrap {
@@ -813,7 +941,6 @@
             margin-top: 0;
         }
 
-        /* Stacked Odds Modal */
         .odds-overlay {
             z-index: 2500;
             background: rgba(4, 7, 15, 0.72);
@@ -843,21 +970,9 @@
             border-color: rgba(255, 165, 30, 0.34);
         }
 
-        .odds-days {
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .odds-chance {
-            font-size: 0.84rem;
-            color: var(--text-secondary);
-            text-align: right;
-        }
-
-        .odds-row.is-legendary .odds-chance {
-            color: #ffd180;
-            font-weight: 600;
-        }
+        .odds-days { font-weight: 700; color: var(--text-primary); }
+        .odds-chance { font-size: 0.84rem; color: var(--text-secondary); text-align: right; }
+        .odds-row.is-legendary .odds-chance { color: #ffd180; font-weight: 600; }
 
         footer {
             position: relative;
@@ -873,10 +988,7 @@
             gap: 16px;
         }
 
-        .footer-left {
-            padding-top: 2px;
-        }
-
+        .footer-left { padding-top: 2px; }
         .footer-left a { color: var(--accent); text-decoration: none; font-weight: 600; transition: opacity 0.25s ease; }
 
         .footer-right {
@@ -1204,9 +1316,9 @@
 
         .beta-text {
             color: var(--text-secondary);
-            font-size: 0.94rem;
+            font-size: 0.96rem;
             line-height: 1.6;
-            margin-bottom: 14px;
+            margin-bottom: 18px;
         }
 
         .beta-text b {
@@ -1316,25 +1428,50 @@
 
             section { scroll-margin-top: 60px; }
 
+            #event {
+                padding: 90px 14px 135px;
+            }
+
             .publications-grid, .social-grid { grid-template-columns: 1fr; }
-            .publications-container, .contact-container, .event-container { padding: 20px; }
+            .publications-container, .contact-container { padding: 20px; }
 
-            .timer-grid {
-                gap: 5px;
+            .timer-grid { gap: 5px; }
+            .timer-box { min-width: 58px; padding: 12px 8px; border-radius: 15px; }
+            .timer-sep { padding-top: 11px; }
+            .timer-label { font-size: 0.72rem; }
+
+            .promo-card {
+                aspect-ratio: auto;
+                min-height: 215px;
             }
 
-            .timer-box {
-                min-width: 58px;
-                padding: 12px 8px;
-                border-radius: 15px;
+            .promo-inner {
+                padding: 22px 20px;
+                gap: 14px;
             }
 
-            .timer-sep {
-                padding-top: 11px;
+            .promo-right {
+                width: 108px;
+                height: 108px;
             }
 
-            .timer-label {
-                font-size: 0.72rem;
+            .promo-gift-art {
+                width: 94px;
+                height: 94px;
+            }
+
+            .xmas-tree-svg {
+                right: 10px;
+                bottom: 14px;
+                width: 106px;
+                height: 138px;
+            }
+
+            .xmas-tree-left-svg {
+                left: 6px;
+                bottom: 16px;
+                width: 74px;
+                height: 98px;
             }
 
             footer {
@@ -1368,8 +1505,8 @@
             <div class="nav-indicator lg-lens-pill" id="navIndicator" data-lg="lens" data-lg-radius="999"></div>
             <a href="#home" class="nav-link active" data-section="about">Главная</a>
             <a href="#publications" class="nav-link" data-section="publications">Публикации</a>
-            <a href="#event" class="nav-link" id="navEventLink" data-section="event">Событие</a>
             <a href="#contact" class="nav-link" data-section="contact">Связь</a>
+            <a href="#event" class="nav-link" id="navEventLink" data-section="event">Событие</a>
         </nav>
     </header>
 
@@ -1401,121 +1538,213 @@
             </button>
         </section>
 
-        <section id="event">
-            <div class="event-header reveal">
-                <h2 class="section-title">Рождественское событие</h2>
-                <button class="beta-badge-btn lg-surface" id="betaBadgeBtn" data-lg="button" data-lg-radius="999" type="button" onclick="openBetaModal()">
-                    <span>Beta</span>
-                </button>
-            </div>
-
-            <div class="event-container reveal">
-                <div class="timer-wrap" id="eventTimerWrap">
-                    <div class="timer-grid">
-                        <div class="timer-unit">
-                            <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
-                                <span class="timer-num" id="cdDays">00</span>
-                            </div>
-                            <span class="timer-label" id="cdDaysLabel">дней</span>
-                        </div>
-                        <span class="timer-sep">:</span>
-                        <div class="timer-unit">
-                            <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
-                                <span class="timer-num" id="cdHours">00</span>
-                            </div>
-                            <span class="timer-label" id="cdHoursLabel">часов</span>
-                        </div>
-                        <span class="timer-sep">:</span>
-                        <div class="timer-unit">
-                            <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
-                                <span class="timer-num" id="cdMins">00</span>
-                            </div>
-                            <span class="timer-label" id="cdMinsLabel">минут</span>
-                        </div>
-                        <span class="timer-sep">:</span>
-                        <div class="timer-unit">
-                            <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
-                                <span class="timer-num" id="cdSecs">00</span>
-                            </div>
-                            <span class="timer-label" id="cdSecsLabel">секунд</span>
-                        </div>
-                    </div>
-                    <p class="timer-caption">осталось до Нового года</p>
-                </div>
-
-                <div class="new-year-banner lg-surface" id="newYearBanner" data-lg="card" data-lg-radius="24">
-                    <div class="new-year-title">С НОВЫМ ГОДОМ!</div>
-                    <div class="new-year-sub">Подарок разморожен - крутите колесо фортуны!</div>
-                </div>
-
-                <div class="gift-card ice-stage-5" id="giftCard">
-                    <div class="lg-gift-bg lg-surface" data-lg="card" data-lg-radius="24"></div>
-                    <span class="gift-card-badge" id="giftStageBadge">Заморожен во льду</span>
-
-                    <div class="ice-cube-wrap" aria-hidden="true">
-                        <div class="gift-glow-aura"></div>
-
-                        <svg class="gift-svg" viewBox="0 0 100 100" fill="none">
-                            <rect x="16" y="40" width="68" height="46" rx="10" fill="url(#giftBoxGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-                            <rect x="12" y="28" width="76" height="16" rx="6" fill="url(#giftLidGrad)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
-                            <rect x="44" y="28" width="12" height="58" fill="url(#giftRibbonGrad)"/>
-                            <path d="M50 28 C36 10, 20 18, 30 28 C38 30, 46 29, 50 28 Z" fill="url(#giftRibbonGrad)"/>
-                            <path d="M50 28 C64 10, 80 18, 70 28 C62 30, 54 29, 50 28 Z" fill="url(#giftRibbonGrad)"/>
-                            <defs>
-                                <linearGradient id="giftBoxGrad" x1="16" y1="40" x2="84" y2="86" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#3b82f6"/>
-                                    <stop offset="100%" stop-color="#1e40af"/>
-                                </linearGradient>
-                                <linearGradient id="giftLidGrad" x1="12" y1="28" x2="88" y2="44" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#60a5fa"/>
-                                    <stop offset="100%" stop-color="#2563eb"/>
-                                </linearGradient>
-                                <linearGradient id="giftRibbonGrad" x1="44" y1="14" x2="56" y2="86" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#fff3b0"/>
-                                    <stop offset="45%" stop-color="#ffcc00"/>
-                                    <stop offset="100%" stop-color="#ff8c00"/>
-                                </linearGradient>
-                            </defs>
-                        </svg>
-
-                        <div class="ice-shell">
-                            <div class="ice-frost-blur"></div>
-                            <svg class="ice-svg-overlay" viewBox="0 0 140 140" fill="none">
-                                <polygon points="10,14 55,10 26,48" fill="rgba(255,255,255,0.32)"/>
-                                <polygon points="102,12 132,18 118,54" fill="rgba(255,255,255,0.22)"/>
-                                <polygon points="18,128 74,132 42,102" fill="rgba(186,230,253,0.26)"/>
-                                <g class="ice-icicles" fill="rgba(224,242,254,0.68)">
-                                    <polygon points="14,0 24,0 19,18"/>
-                                    <polygon points="34,0 48,0 41,25"/>
-                                    <polygon points="62,0 74,0 68,16"/>
-                                    <polygon points="88,0 102,0 95,22"/>
-                                    <polygon points="114,0 126,0 120,15"/>
-                                </g>
-                                <g class="ice-cracks" stroke="rgba(255,255,255,0.82)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="22,18 44,44 36,68 58,86"/>
-                                    <polyline points="44,44 68,52 84,36"/>
-                                    <polyline points="114,24 96,54 108,78 88,104"/>
-                                    <polyline points="96,54 74,68 62,110"/>
-                                    <polyline points="28,116 52,98 76,112"/>
-                                </g>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="gift-card-title">Подписка Плюс на случайное количество дней</div>
-                    <div class="gift-card-desc" id="giftCardDesc">Подарок вмёрз в ледяной куб и постепенно оттаивает ближе к Новому году.</div>
-
-                    <button class="gift-action-btn lg-surface is-locked" id="claimGiftBtn" data-lg="button" data-lg-radius="999" type="button" onclick="openWheelModal()">
-                        <span id="claimGiftBtnText">Заморожено до 1 января</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
         <section id="contact">
             <h2 class="section-title reveal">Связь</h2>
             <div class="contact-container reveal">
                 <div class="social-grid" id="socialGrid"></div>
+            </div>
+        </section>
+
+        <section id="event">
+            <canvas class="event-snow-canvas" id="eventSnowCanvas" aria-hidden="true"></canvas>
+
+            <svg class="event-garland" viewBox="0 0 1000 76" fill="none" aria-hidden="true">
+                <path d="M0 10 Q166 56 333 18 Q500 58 666 18 Q833 56 1000 10" stroke="rgba(255,255,255,0.16)" stroke-width="1.6"/>
+                <circle class="g-bulb-a" cx="85" cy="30" r="4.5" fill="#fbbf24" style="filter:drop-shadow(0 0 8px #fbbf24)"/>
+                <circle class="g-bulb-b" cx="170" cy="37" r="4.5" fill="#60a5fa" style="filter:drop-shadow(0 0 8px #60a5fa)"/>
+                <circle class="g-bulb-a" cx="255" cy="30" r="4.5" fill="#f87171" style="filter:drop-shadow(0 0 8px #f87171)"/>
+                <circle class="g-bulb-b" cx="335" cy="19" r="4.5" fill="#34d399" style="filter:drop-shadow(0 0 8px #34d399)"/>
+                <circle class="g-bulb-a" cx="420" cy="34" r="4.5" fill="#fbbf24" style="filter:drop-shadow(0 0 8px #fbbf24)"/>
+                <circle class="g-bulb-b" cx="500" cy="38" r="4.5" fill="#60a5fa" style="filter:drop-shadow(0 0 8px #60a5fa)"/>
+                <circle class="g-bulb-a" cx="580" cy="34" r="4.5" fill="#f87171" style="filter:drop-shadow(0 0 8px #f87171)"/>
+                <circle class="g-bulb-b" cx="665" cy="19" r="4.5" fill="#34d399" style="filter:drop-shadow(0 0 8px #34d399)"/>
+                <circle class="g-bulb-a" cx="748" cy="31" r="4.5" fill="#fbbf24" style="filter:drop-shadow(0 0 8px #fbbf24)"/>
+                <circle class="g-bulb-b" cx="832" cy="37" r="4.5" fill="#60a5fa" style="filter:drop-shadow(0 0 8px #60a5fa)"/>
+                <circle class="g-bulb-a" cx="916" cy="29" r="4.5" fill="#f87171" style="filter:drop-shadow(0 0 8px #f87171)"/>
+            </svg>
+
+            <div class="event-scenery" aria-hidden="true">
+                <svg class="xmas-tree-left-svg" viewBox="0 0 120 160" fill="none">
+                    <rect x="52" y="132" width="16" height="22" rx="3" fill="#4b2e1b"/>
+                    <polygon points="60,26 22,82 98,82" fill="#0f5132"/>
+                    <polygon points="60,52 14,110 106,110" fill="#146c43"/>
+                    <polygon points="60,78 8,136 112,136" fill="#198754"/>
+                    <path d="M22 82 Q40 88 60 80 Q80 88 98 82" stroke="rgba(224,242,254,0.65)" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M14 110 Q37 116 60 108 Q83 116 106 110" stroke="rgba(224,242,254,0.65)" stroke-width="3.5" stroke-linecap="round"/>
+                    <polygon points="60,8 64,19 76,19 66,26 70,37 60,30 50,37 54,26 44,19 56,19" fill="#fbbf24"/>
+                    <circle cx="48" cy="70" r="3.5" fill="#60a5fa"/>
+                    <circle cx="72" cy="96" r="3.5" fill="#fbbf24"/>
+                    <circle cx="42" cy="118" r="3.5" fill="#f87171"/>
+                    <circle cx="80" cy="122" r="3.5" fill="#60a5fa"/>
+                </svg>
+
+                <svg class="xmas-tree-svg" viewBox="0 0 160 210" fill="none">
+                    <rect x="69" y="172" width="22" height="30" rx="4" fill="#4b2e1b"/>
+                    <polygon points="80,34 32,98 128,98" fill="#0b4630"/>
+                    <polygon points="80,66 22,136 138,136" fill="#0f5d40"/>
+                    <polygon points="80,100 12,174 148,174" fill="#157347"/>
+                    <path d="M36 96 Q58 104 80 94 Q102 104 124 96" stroke="rgba(224,242,254,0.75)" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M25 135 Q52 143 80 132 Q108 143 135 135" stroke="rgba(224,242,254,0.75)" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M16 172 Q48 180 80 170 Q112 180 144 172" stroke="rgba(224,242,254,0.7)" stroke-width="4" stroke-linecap="round"/>
+                    <polygon points="80,8 85,22 100,22 88,31 92,45 80,36 68,45 72,31 60,22 75,22" fill="#ffcc00" style="filter:drop-shadow(0 0 10px rgba(255,204,0,0.8))"/>
+                    <circle class="g-bulb-a" cx="68" cy="76" r="4.5" fill="#f87171"/>
+                    <circle class="g-bulb-b" cx="94" cy="84" r="4.5" fill="#60a5fa"/>
+                    <circle class="g-bulb-b" cx="56" cy="116" r="4.5" fill="#fbbf24"/>
+                    <circle class="g-bulb-a" cx="104" cy="120" r="4.5" fill="#34d399"/>
+                    <circle class="g-bulb-a" cx="78" cy="148" r="4.5" fill="#60a5fa"/>
+                    <circle class="g-bulb-b" cx="44" cy="156" r="4.5" fill="#fbbf24"/>
+                    <circle class="g-bulb-a" cx="116" cy="158" r="4.5" fill="#f87171"/>
+                </svg>
+
+                <svg class="snowdrifts-svg" viewBox="0 0 1440 150" preserveAspectRatio="none">
+                    <path d="M0,96 Q240,34 520,86 T1040,74 T1440,84 L1440,150 L0,150 Z" fill="rgba(186,230,253,0.12)"/>
+                    <path d="M0,112 Q320,58 680,104 T1440,94 L1440,150 L0,150 Z" fill="rgba(224,242,254,0.16)"/>
+                    <path d="M0,126 Q420,90 880,120 T1440,112 L1440,150 L0,150 Z" fill="rgba(240,249,255,0.22)"/>
+                </svg>
+            </div>
+
+            <div class="event-inner">
+                <div class="event-header reveal">
+                    <h2 class="section-title">Рождественское событие</h2>
+                    <button class="beta-badge-btn lg-surface" id="betaBadgeBtn" data-lg="button" data-lg-radius="999" type="button" onclick="openBetaModal()">
+                        <span>Beta</span>
+                    </button>
+                </div>
+
+                <div class="event-container reveal">
+                    <div class="timer-wrap" id="eventTimerWrap">
+                        <div class="timer-grid">
+                            <div class="timer-unit">
+                                <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
+                                    <span class="timer-num" id="cdDays">00</span>
+                                </div>
+                                <span class="timer-label" id="cdDaysLabel">дней</span>
+                            </div>
+                            <span class="timer-sep">:</span>
+                            <div class="timer-unit">
+                                <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
+                                    <span class="timer-num" id="cdHours">00</span>
+                                </div>
+                                <span class="timer-label" id="cdHoursLabel">часов</span>
+                            </div>
+                            <span class="timer-sep">:</span>
+                            <div class="timer-unit">
+                                <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
+                                    <span class="timer-num" id="cdMins">00</span>
+                                </div>
+                                <span class="timer-label" id="cdMinsLabel">минут</span>
+                            </div>
+                            <span class="timer-sep">:</span>
+                            <div class="timer-unit">
+                                <div class="timer-box lg-surface" data-lg="button" data-lg-radius="20">
+                                    <span class="timer-num" id="cdSecs">00</span>
+                                </div>
+                                <span class="timer-label" id="cdSecsLabel">секунд</span>
+                            </div>
+                        </div>
+                        <p class="timer-caption">осталось до Нового года</p>
+                    </div>
+
+                    <div class="new-year-banner lg-surface" id="newYearBanner" data-lg="card" data-lg-radius="24">
+                        <div class="new-year-title">С НОВЫМ ГОДОМ!</div>
+                    </div>
+
+                    <div class="promo-card ice-stage-5" id="giftCard">
+                        <div class="lg-promo-bg lg-surface" data-lg="card" data-lg-radius="26"></div>
+
+                        <svg class="promo-sparkles-bg" viewBox="0 0 660 371" fill="none" aria-hidden="true">
+                            <circle cx="520" cy="70" r="2.5" fill="#fff7cc" opacity="0.8"/>
+                            <circle cx="590" cy="130" r="2" fill="#bae6fd" opacity="0.7"/>
+                            <circle cx="430" cy="290" r="2.5" fill="#ffe082" opacity="0.75"/>
+                            <circle cx="610" cy="285" r="2" fill="#ffffff" opacity="0.6"/>
+                            <circle cx="120" cy="60" r="2" fill="#93c5fd" opacity="0.65"/>
+                            <path d="M465 55 L468 63 L476 66 L468 69 L465 77 L462 69 L454 66 L462 63 Z" fill="#ffe082" opacity="0.85"/>
+                            <path d="M598 215 L600 221 L606 223 L600 225 L598 231 L596 225 L590 223 L596 221 Z" fill="#ffffff" opacity="0.7"/>
+                        </svg>
+
+                        <div class="promo-inner">
+                            <div class="promo-left">
+                                <span class="promo-tag">Акция</span>
+                                <div class="promo-title">Подписка <span>Плюс</span></div>
+                                <div class="promo-sub">Случайный подарок от 3 до 14 дней в колесе фортуны</div>
+
+                                <div class="promo-end-countdown" id="promoEndCountdown">
+                                    <span>⏳</span>
+                                    <span id="promoEndText">До конца акции осталось: --</span>
+                                </div>
+
+                                <div class="promo-action-wrap">
+                                    <button class="gift-action-btn lg-surface is-locked" id="claimGiftBtn" data-lg="button" data-lg-radius="999" type="button" onclick="openWheelModal()">
+                                        <span id="claimGiftBtnText">Доступно с 1 января</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="promo-right" aria-hidden="true">
+                                <div class="promo-gift-glow"></div>
+                                <svg class="promo-gift-art" viewBox="0 0 140 140" fill="none">
+                                    <rect x="20" y="54" width="100" height="68" rx="14" fill="url(#pBoxGrad)" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+                                    <rect x="14" y="38" width="112" height="22" rx="9" fill="url(#pLidGrad)" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
+                                    <rect x="61" y="38" width="18" height="84" fill="url(#pRibGrad)"/>
+                                    <rect x="20" y="80" width="100" height="14" fill="url(#pRibGrad)" opacity="0.92"/>
+                                    <path d="M70 38 C50 12, 26 24, 42 38 C52 40, 62 39, 70 38 Z" fill="url(#pRibGrad)"/>
+                                    <path d="M70 38 C90 12, 114 24, 98 38 C88 40, 78 39, 70 38 Z" fill="url(#pRibGrad)"/>
+                                    <circle cx="108" cy="34" r="14" fill="url(#pPlusGrad)" stroke="#ffffff" stroke-width="2"/>
+                                    <path d="M108 27 V41 M101 34 H115" stroke="#0b0f1c" stroke-width="3.2" stroke-linecap="round"/>
+                                    <defs>
+                                        <linearGradient id="pBoxGrad" x1="20" y1="54" x2="120" y2="122" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#38bdf8"/>
+                                            <stop offset="55%" stop-color="#2563eb"/>
+                                            <stop offset="100%" stop-color="#4338ca"/>
+                                        </linearGradient>
+                                        <linearGradient id="pLidGrad" x1="14" y1="38" x2="126" y2="60" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#7dd3fc"/>
+                                            <stop offset="100%" stop-color="#3b82f6"/>
+                                        </linearGradient>
+                                        <linearGradient id="pRibGrad" x1="61" y1="18" x2="79" y2="122" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#fff8dc"/>
+                                            <stop offset="45%" stop-color="#ffcc00"/>
+                                            <stop offset="100%" stop-color="#ff8c00"/>
+                                        </linearGradient>
+                                        <linearGradient id="pPlusGrad" x1="94" y1="20" x2="122" y2="48" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#ffffff"/>
+                                            <stop offset="50%" stop-color="#ffcc00"/>
+                                            <stop offset="100%" stop-color="#ff8c00"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="promo-ice-layer" aria-hidden="true">
+                            <div class="promo-ice-frost"></div>
+                            <svg class="promo-ice-svg" viewBox="0 0 660 371" preserveAspectRatio="none" fill="none">
+                                <polygon points="0,0 240,0 90,145 0,95" fill="rgba(255,255,255,0.28)"/>
+                                <polygon points="660,0 440,0 565,135 660,90" fill="rgba(255,255,255,0.22)"/>
+                                <polygon points="0,371 190,371 75,260 0,295" fill="rgba(186,230,253,0.26)"/>
+                                <polygon points="660,371 450,371 575,245 660,285" fill="rgba(224,242,254,0.24)"/>
+                                <g class="ice-icicles" fill="rgba(224,242,254,0.72)">
+                                    <polygon points="36,0 58,0 47,36"/>
+                                    <polygon points="94,0 124,0 109,52"/>
+                                    <polygon points="180,0 206,0 193,30"/>
+                                    <polygon points="270,0 302,0 286,46"/>
+                                    <polygon points="365,0 390,0 378,28"/>
+                                    <polygon points="455,0 488,0 471,48"/>
+                                    <polygon points="548,0 574,0 561,34"/>
+                                    <polygon points="606,0 632,0 619,42"/>
+                                </g>
+                                <g class="ice-cracks" stroke="rgba(255,255,255,0.86)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="55,14 130,96 104,164 176,226"/>
+                                    <polyline points="130,96 218,128 282,78"/>
+                                    <polyline points="602,22 522,118 558,196 472,272"/>
+                                    <polyline points="522,118 424,158 378,266"/>
+                                    <polyline points="82,348 164,284 254,328"/>
+                                    <polyline points="310,16 336,104 294,174"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
@@ -1584,6 +1813,7 @@
 
         const IS_PUBLIC = false;
         const EVENT_DEBUG_DAYS = null;
+        const EVENT_DEBUG_END_DAYS = null;
 
         const CONFIG = {
             publications: [
@@ -1628,7 +1858,7 @@
         let lastCanSeeEvent = null;
         let wheelAngle = 0;
         let isWheelSpinning = false;
-        let wheelSpinRaf = 0;
+        let isEventInView = false;
 
         function bindModalPullables() {
             GlisseGlass.refresh(document.getElementById('modalOverlay'));
@@ -1740,6 +1970,16 @@
             return Math.max(0, target.getTime() - now.getTime());
         }
 
+        function getPromoEndRemainingMs() {
+            if (EVENT_DEBUG_END_DAYS !== null) {
+                return Math.max(0, EVENT_DEBUG_END_DAYS * 86400000);
+            }
+            const now = new Date();
+            const targetYear = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+            const endTarget = new Date(targetYear, 0, 18, 23, 59, 59);
+            return Math.max(0, endTarget.getTime() - now.getTime());
+        }
+
         function hasClaimedNewYearGift() {
             return localStorage.getItem(NY_CLAIMED_KEY) === '1';
         }
@@ -1749,8 +1989,8 @@
             const timerWrap = document.getElementById('eventTimerWrap');
             const nyBanner = document.getElementById('newYearBanner');
             const giftCard = document.getElementById('giftCard');
-            const giftBadge = document.getElementById('giftStageBadge');
-            const giftDesc = document.getElementById('giftCardDesc');
+            const promoEndBox = document.getElementById('promoEndCountdown');
+            const promoEndText = document.getElementById('promoEndText');
             const claimBtn = document.getElementById('claimGiftBtn');
             const claimBtnText = document.getElementById('claimGiftBtnText');
 
@@ -1779,44 +2019,54 @@
             }
 
             const daysExact = ms / 86400000;
-            giftCard.classList.remove('ice-stage-5', 'ice-stage-4', 'ice-stage-3', 'ice-stage-2', 'ice-stage-1', 'ice-stage-0', 'is-thawed');
+            giftCard.classList.remove('ice-stage-5', 'ice-stage-4', 'ice-stage-3', 'ice-stage-2', 'ice-stage-1', 'ice-stage-0');
 
             if (ms <= 0) {
-                giftCard.classList.add('ice-stage-0', 'is-thawed');
-                if (hasClaimedNewYearGift()) {
-                    giftBadge.textContent = 'Подарок получен';
-                    giftDesc.textContent = 'Вы уже забрали свой новогодний приз! Повторное получение недоступно.';
-                    claimBtn.className = 'gift-action-btn lg-surface is-claimed';
-                    claimBtnText.textContent = 'Получено';
+                giftCard.classList.add('ice-stage-0');
+                const endMs = getPromoEndRemainingMs();
+
+                if (endMs > 0) {
+                    const eSecs = Math.floor(endMs / 1000);
+                    const eDays = Math.floor(eSecs / 86400);
+                    const eHours = String(Math.floor((eSecs % 86400) / 3600)).padStart(2, '0');
+                    const eMins = String(Math.floor((eSecs % 3600) / 60)).padStart(2, '0');
+                    const eSec = String(eSecs % 60).padStart(2, '0');
+                    const dayWord = pluralRu(eDays, ['день', 'дня', 'дней']);
+                    promoEndBox.classList.add('is-visible');
+                    promoEndText.textContent = `До конца акции осталось: ${eDays} ${dayWord} ${eHours}:${eMins}:${eSec}`;
+
+                    if (hasClaimedNewYearGift()) {
+                        claimBtn.className = 'gift-action-btn lg-surface is-claimed';
+                        claimBtnText.textContent = 'Получено';
+                    } else {
+                        claimBtn.className = 'gift-action-btn lg-surface is-claimable';
+                        claimBtnText.textContent = 'Получить';
+                    }
                 } else {
-                    giftBadge.textContent = 'Разморожен!';
-                    giftDesc.textContent = 'Лёд полностью растаял. Нажмите кнопку ниже, чтобы покрутить колесо фортуны!';
-                    claimBtn.className = 'gift-action-btn lg-surface is-claimable';
-                    claimBtnText.textContent = 'Получить';
+                    promoEndBox.classList.add('is-visible');
+                    promoEndText.textContent = 'Акция завершена';
+                    if (hasClaimedNewYearGift()) {
+                        claimBtn.className = 'gift-action-btn lg-surface is-claimed';
+                        claimBtnText.textContent = 'Получено';
+                    } else {
+                        claimBtn.className = 'gift-action-btn lg-surface is-locked';
+                        claimBtnText.textContent = 'Акция закончилась';
+                    }
                 }
             } else {
+                promoEndBox.classList.remove('is-visible');
                 claimBtn.className = 'gift-action-btn lg-surface is-locked';
-                claimBtnText.textContent = 'Заморожено до 1 января';
+                claimBtnText.textContent = 'Доступно с 1 января';
                 if (daysExact >= 20) {
                     giftCard.classList.add('ice-stage-5');
-                    giftBadge.textContent = 'Ледяной куб (20+ дней)';
-                    giftDesc.textContent = 'Подарок полностью скован толстым льдом и ждёт приближения Нового года.';
                 } else if (daysExact >= 15) {
                     giftCard.classList.add('ice-stage-4');
-                    giftBadge.textContent = 'Тает (15-20 дней)';
-                    giftDesc.textContent = 'Лёд начинает слегка подтаивать, внутри уже просвечивает подарок.';
                 } else if (daysExact >= 10) {
                     giftCard.classList.add('ice-stage-3');
-                    giftBadge.textContent = 'Трещины во льду (10-15 дней)';
-                    giftDesc.textContent = 'По поверхности ледяного куба пошли заметные трещины.';
                 } else if (daysExact >= 5) {
                     giftCard.classList.add('ice-stage-2');
-                    giftBadge.textContent = 'Сильно подтаял (5-10 дней)';
-                    giftDesc.textContent = 'Осталась лишь тонкая корка льда, подарок уже почти свободен.';
                 } else {
                     giftCard.classList.add('ice-stage-1');
-                    giftBadge.textContent = 'Почти разморозился (1-5 дней)';
-                    giftDesc.textContent = 'Совсем скоро 1 января - лёд вот-вот исчезнет окончательно!';
                 }
             }
         }
@@ -1826,12 +2076,9 @@
             const content = document.getElementById('modalContent');
             modal.classList.add('plus-theme');
             content.innerHTML = `
-                <h2 class="modal-title">🧪 Что такое Beta?</h2>
+                <h2 class="modal-title">Что такое Beta?</h2>
                 <p class="beta-text">
                     <b>Beta</b> - это бета-функция, которая видна только для пользователей с подпиской Плюс и находится на стадии разработки.
-                </p>
-                <p class="beta-text">
-                    Я выкатил её заранее, чтобы вы могли одними из первых пощупать дизайн новогоднего события, таймер и ледяной подарок, пока всё ещё допиливается. Как только закончу последние штрихи, вкладка станет доступна всем посетителям сайта, а эта плашка пропадет.
                 </p>
                 <button class="ghost-btn" onclick="closeModal()">Понятно</button>
             `;
@@ -1936,7 +2183,7 @@
         }
 
         function openWheelModal() {
-            if (getEventRemainingMs() > 0 || hasClaimedNewYearGift()) return;
+            if (getEventRemainingMs() > 0 || getPromoEndRemainingMs() <= 0 || hasClaimedNewYearGift()) return;
             const modal = document.getElementById('modal');
             const content = document.getElementById('modalContent');
             modal.classList.add('plus-theme');
@@ -1945,7 +2192,7 @@
             isWheelSpinning = false;
 
             content.innerHTML = `
-                <h2 class="modal-title">🎡 Новогоднее колесо</h2>
+                <h2 class="modal-title">Новогоднее колесо</h2>
                 <div class="wheel-wrap">
                     <div class="wheel-stage">
                         <svg class="wheel-pointer" viewBox="0 0 26 30" fill="none">
@@ -2010,7 +2257,7 @@
                 drawWheel(wheelAngle);
 
                 if (t < 1) {
-                    wheelSpinRaf = requestAnimationFrame(step);
+                    requestAnimationFrame(step);
                 } else {
                     isWheelSpinning = false;
                     updatePlusUI();
@@ -2020,13 +2267,13 @@
                     }
                     if (resultBox) {
                         const verb = wasActiveBefore ? 'продлена ещё на' : 'активирована на';
-                        resultBox.innerHTML = `🎉 Поздравляем! Вам выпало <b>${winSeg.label}</b>!<br>Подписка Плюс ${verb} <b>${winSeg.label}</b>.`;
+                        resultBox.innerHTML = `Поздравляем! Вам выпало <b>${winSeg.label}</b>!<br>Подписка Плюс ${verb} <b>${winSeg.label}</b>.`;
                         resultBox.classList.add('is-shown');
                     }
                 }
             }
 
-            wheelSpinRaf = requestAnimationFrame(step);
+            requestAnimationFrame(step);
         }
 
         function openOddsModal() {
@@ -2059,6 +2306,86 @@
             oddsCloseTimer = setTimeout(() => {
                 overlay.classList.remove('closing');
             }, 250);
+        }
+
+        function initEventSnow() {
+            const section = document.getElementById('event');
+            const canvas = document.getElementById('eventSnowCanvas');
+            if (!section || !canvas) return;
+            const ctx = canvas.getContext('2d');
+            let W = 0;
+            let H = 0;
+            let dpr = 1;
+            const flakes = [];
+
+            function createFlakes(w, h) {
+                flakes.length = 0;
+                const count = w < 640 ? 42 : 68;
+                for (let i = 0; i < count; i++) {
+                    flakes.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        r: 1.3 + Math.random() * 2.5,
+                        vy: 0.45 + Math.random() * 0.9,
+                        vx: (Math.random() - 0.5) * 0.35,
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: 0.25 + Math.random() * 0.55
+                    });
+                }
+            }
+
+            function resizeSnow() {
+                if (section.style.display === 'none') return;
+                const nw = section.clientWidth;
+                const nh = section.clientHeight;
+                if (nw < 10 || nh < 10) return;
+                if (Math.abs(nw - W) < 2 && Math.abs(nh - H) < 40) return;
+                dpr = Math.min(2, window.devicePixelRatio || 1);
+                W = nw;
+                H = nh;
+                canvas.width = W * dpr;
+                canvas.height = H * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (flakes.length === 0) {
+                    createFlakes(W, H);
+                }
+            }
+
+            const snowVisObserver = new IntersectionObserver((entries) => {
+                for (const entry of entries) {
+                    isEventInView = entry.isIntersecting;
+                    if (isEventInView) resizeSnow();
+                }
+            }, { threshold: 0 });
+            snowVisObserver.observe(section);
+
+            window.addEventListener('resize', resizeSnow, { passive: true });
+            resizeSnow();
+
+            function tickSnow(t) {
+                if (isEventInView && isEventVisible()) {
+                    if (W === 0 || H === 0) resizeSnow();
+                    ctx.clearRect(0, 0, W, H);
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        f.y += f.vy;
+                        f.x += f.vx + Math.sin(t * 0.001 + f.phase) * 0.25;
+                        if (f.y > H + 8) {
+                            f.y = -8;
+                            f.x = Math.random() * W;
+                        }
+                        if (f.x > W + 8) f.x = -8;
+                        if (f.x < -8) f.x = W + 8;
+                        ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                requestAnimationFrame(tickSnow);
+            }
+
+            requestAnimationFrame(tickSnow);
         }
 
         function formatDateRu(date) {
@@ -2649,7 +2976,7 @@
             });
         }
 
-        const sections = ['about', 'publications', 'event', 'contact'];
+        const sections = ['about', 'publications', 'contact', 'event'];
         const navLinks = document.querySelectorAll('.nav-link');
         const indicator = document.getElementById('navIndicator');
         const nav = document.getElementById('nav');
@@ -2704,7 +3031,7 @@
             }
         }
 
-        const sectionToHash = { about: 'home', publications: 'publications', event: 'event', contact: 'contact' };
+        const sectionToHash = { about: 'home', publications: 'publications', contact: 'contact', event: 'event' };
 
         function goToSection(sectionId, smooth) {
             if (sectionId === 'event' && !isEventVisible()) {
@@ -2773,6 +3100,7 @@
 
         function init() {
             initBgCanvas();
+            initEventSnow();
             renderSocialLinks();
             updatePlusUI();
             updateEventState();
