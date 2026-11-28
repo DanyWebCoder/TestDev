@@ -576,18 +576,16 @@
 
         if (lifted) {
           container.classList.remove("is-pill-lifted");
+          pillEl.style.left = `${currentTarget.left}px`;
+          pillEl.style.width = `${currentTarget.width}px`;
           updateFilter(pillEl);
           suppressClickUntil = performance.now() + 200;
 
-          if (moved || currentTarget.el !== initialActive) {
-            if (typeof onPick === "function") {
-              onPick(currentTarget.el);
-            }
-          } else {
-            pillEl.style.left = `${currentTarget.left}px`;
-            pillEl.style.width = `${currentTarget.width}px`;
+          if ((moved || currentTarget.el !== initialActive) && typeof onPick === "function") {
+            onPick(currentTarget.el);
           }
         }
+        
 
         window.removeEventListener("touchmove", onTouchMove, { passive: false });
         window.removeEventListener("pointermove", onMove, { passive: false });
