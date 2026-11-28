@@ -1911,7 +1911,7 @@
         }
 
         const IS_PUBLIC = false;
-        const EVENT_DEBUG_DAYS = 0;
+        const EVENT_DEBUG_DAYS = null;
         const EVENT_DEBUG_END_DAYS = null;
 
         const CONFIG = {
@@ -1931,7 +1931,7 @@
         };
 
         const GIFT_CODES = [
-            { code: 'S2LKO7M$0QMIM81KD9', isWork: true, days: 30 },
+            { code: 'S2LKO7M$0QMIM81KD9', isWork: false, days: 30 },
             { code: 'BDGIFT2KD9DM4L2BTK', isWork: false, days: 36 }
         ];
 
@@ -1947,6 +1947,7 @@
         const TG_DM_URL = 'https://t.me/DanyNet?direct';
         const NY_CLAIMED_KEY = 'dany_ny2027_claimed';
         const PLUS_HISTORY_KEY = 'dany_plus_history';
+        const PLUS_HISTORY_VER_KEY = 'dany_plus_history_v2';
 
         let showingAllPublications = false;
         const visibleLimit = 3;
@@ -1997,19 +1998,29 @@
             GlisseGlass.refresh(document.getElementById('modalOverlay'));
         }
 
-        function getActivationHistory() {
-            let list = [];
-            let dirty = false;
-            const now = Date.now();
+        function readRawHistory() {
             try {
                 const raw = localStorage.getItem(PLUS_HISTORY_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) list = parsed;
+                    if (Array.isArray(parsed)) return parsed;
                 }
             } catch (_) {}
+            return [];
+        }
 
-            if (list.length === 0) {
+        function saveHistory(list) {
+            try {
+                localStorage.setItem(PLUS_HISTORY_KEY, JSON.stringify(list));
+            } catch (_) {}
+        }
+
+        function initAndNormalizeHistory() {
+            const now = Date.now();
+            let list = readRawHistory();
+            let dirty = false;
+
+            if (!localStorage.getItem(PLUS_HISTORY_KEY)) {
                 const code = localStorage.getItem('dany_plus_code');
                 const expiryStr = localStorage.getItem('dany_plus_expiry');
                 if (code && expiryStr) {
@@ -2020,53 +2031,91 @@
                         const days = matched ? matched.days : Math.max(1, Math.round((expiry - now) / 86400000));
                         const rawStart = expiry - days * 86400000;
                         const activatedAt = rawStart > now ? now : rawStart;
+                        let bonusDays = 0;
+                        if (!isEventCode && localStorage.getItem(NY_CLAIMED_KEY) === '1' && matched) {
+                            const spanDays = Math.round((expiry - activatedAt) / 86400000);
+                            const diffBonus = spanDays - matched.days;
+                            if ([3, 5, 7, 10, 14].includes(diffBonus)) {
+                                bonusDays = diffBonus;
+                            }
+                        }
                         list = [{
                             method: isEventCode ? 'Событие' : 'Подарочный код',
                             days: days,
+                            bonusDays: bonusDays,
                             activatedAt: activatedAt,
                             expiresAt: expiry
                         }];
                         dirty = true;
                     }
                 }
-            } else {
-                const code = localStorage.getItem('dany_plus_code');
-                const matched = GIFT_CODES.find(g => g.code === code);
+            }
+
+            if (localStorage.getItem(PLUS_HISTORY_VER_KEY) !== '1') {
+                const deduped = [];
                 for (let i = 0; i < list.length; i++) {
                     const item = list[i];
-                    if (item && typeof item.activatedAt === 'number' && item.activatedAt > now) {
-                        item.activatedAt = now;
-                        dirty = true;
-                    }
-                    if (item && item.method === 'Событие' && item.extendedFrom && !item.baseDays) {
-                        const other = list.find((o, idx) => idx !== i && o && typeof o.days === 'number');
-                        item.baseDays = matched ? matched.days : (other ? other.days : 30);
-                        dirty = true;
+                    if (!item || typeof item.expiresAt !== 'number') continue;
+                    let act = typeof item.activatedAt === 'number' ? item.activatedAt : now;
+                    if (act > now) act = now;
+                    const dup = deduped.find((x) =>
+                        x.method === item.method &&
+                        x.days === item.days &&
+                        Math.abs(x.expiresAt - item.expiresAt) < 15000
+                    );
+                    if (!dup) {
+                        deduped.push({
+                            method: item.method,
+                            days: item.days,
+                            bonusDays: item.bonusDays || 0,
+                            activatedAt: act,
+                            expiresAt: item.expiresAt,
+                            extendedFrom: item.extendedFrom || null
+                        });
                     }
                 }
+
+                const merged = [];
+                const eventExts = deduped.filter((x) => x.method === 'Событие' && (x.extendedFrom || x.baseDays));
+                const normals = deduped.filter((x) => !(x.method === 'Событие' && (x.extendedFrom || x.baseDays)));
+
+                for (const base of normals) {
+                    merged.push(base);
+                }
+                for (const ev of eventExts) {
+                    const target = merged.find((m) =>
+                        ev.extendedFrom
+                            ? Math.abs(m.expiresAt - ev.extendedFrom) < 60000 || m.expiresAt <= ev.expiresAt
+                            : true
+                    );
+                    if (target) {
+                        target.bonusDays = (target.bonusDays || 0) + ev.days;
+                        target.expiresAt = Math.max(target.expiresAt, ev.expiresAt);
+                    } else {
+                        merged.push(ev);
+                    }
+                }
+
+                for (const m of merged) {
+                    if (m.method === 'Подарочный код' && (m.bonusDays || 0) === 0 && localStorage.getItem(NY_CLAIMED_KEY) === '1') {
+                        const spanDays = Math.round((m.expiresAt - m.activatedAt) / 86400000);
+                        const diffBonus = spanDays - m.days;
+                        if ([3, 5, 7, 10, 14].includes(diffBonus)) {
+                            m.bonusDays = diffBonus;
+                        }
+                    }
+                }
+
+                list = merged;
+                dirty = true;
+                try {
+                    localStorage.setItem(PLUS_HISTORY_VER_KEY, '1');
+                } catch (_) {}
             }
 
             if (dirty) {
-                try {
-                    localStorage.setItem(PLUS_HISTORY_KEY, JSON.stringify(list));
-                } catch (_) {}
+                saveHistory(list);
             }
-            return list;
-        }
-
-        function addActivationHistory(method, days, activatedAt, expiresAt, extendedFrom = null, baseDays = null) {
-            const list = getActivationHistory();
-            list.unshift({
-                method: method,
-                days: days,
-                baseDays: baseDays,
-                activatedAt: activatedAt,
-                expiresAt: expiresAt,
-                extendedFrom: extendedFrom
-            });
-            try {
-                localStorage.setItem(PLUS_HISTORY_KEY, JSON.stringify(list));
-            } catch (_) {}
         }
 
         function getPlusStatus() {
@@ -2362,27 +2411,42 @@
         function grantNewYearPlusDays(days) {
             const now = Date.now();
             const current = getPlusStatus();
-            let baseDays = null;
-            if (current) {
-                const list = getActivationHistory();
-                const prevActive = list.find((it) => it && typeof it.expiresAt === 'number' && now < it.expiresAt);
-                const matchedCode = GIFT_CODES.find((g) => g.code === current.code);
-                if (prevActive && typeof prevActive.days === 'number') {
-                    baseDays = prevActive.baseDays ? prevActive.baseDays + prevActive.days : prevActive.days;
-                } else if (matchedCode) {
-                    baseDays = matchedCode.days;
-                } else {
-                    baseDays = Math.max(1, Math.round((current.expiry - now) / 86400000));
-                }
-            }
             const baseTime = current ? Math.max(now, current.expiry) : now;
             const nextExpiry = baseTime + days * 86400000;
+
+            const list = readRawHistory();
+            if (current) {
+                const activeEntry = list.find((it) => it && typeof it.expiresAt === 'number' && now < it.expiresAt);
+                if (activeEntry) {
+                    activeEntry.bonusDays = (activeEntry.bonusDays || 0) + days;
+                    activeEntry.expiresAt = nextExpiry;
+                } else {
+                    const matched = GIFT_CODES.find((g) => g.code === current.code);
+                    const baseDays = matched ? matched.days : Math.max(1, Math.round((current.expiry - now) / 86400000));
+                    list.unshift({
+                        method: 'Подарочный код',
+                        days: baseDays,
+                        bonusDays: days,
+                        activatedAt: now,
+                        expiresAt: nextExpiry
+                    });
+                }
+            } else {
+                list.unshift({
+                    method: 'Событие',
+                    days: days,
+                    bonusDays: 0,
+                    activatedAt: now,
+                    expiresAt: nextExpiry
+                });
+            }
+            saveHistory(list);
+
             if (!localStorage.getItem('dany_plus_code')) {
                 localStorage.setItem('dany_plus_code', 'NY2027_WHEEL');
             }
             localStorage.setItem('dany_plus_expiry', String(nextExpiry));
             localStorage.setItem(NY_CLAIMED_KEY, '1');
-            addActivationHistory('Событие', days, now, nextExpiry, current ? current.expiry : null, baseDays);
             return Boolean(current);
         }
 
@@ -2526,7 +2590,7 @@
             clearTimeout(historyCloseTimer);
             overlay.classList.remove('closing');
 
-            const history = getActivationHistory();
+            const history = readRawHistory();
             const now = Date.now();
 
             let bodyHtml = '';
@@ -2535,11 +2599,11 @@
             } else {
                 const itemsHtml = history.map((item) => {
                     const isActiveItem = now < item.expiresAt;
-                    const dayWord = pluralRu(item.days, ['день', 'дня', 'дней']);
                     const endLabel = isActiveItem ? 'Действует до' : 'Закончилась';
-                    const durationLabel = item.baseDays
-                        ? `${item.baseDays}+${item.days} ${dayWord}`
-                        : `${item.days} ${dayWord}`;
+                    const bonus = item.bonusDays || 0;
+                    const durationLabel = bonus > 0
+                        ? `${item.days}+${bonus} ${pluralRu(bonus, ['день', 'дня', 'дней'])} (прибавлено с события)`
+                        : `${item.days} ${pluralRu(item.days, ['день', 'дня', 'дней'])}`;
                     return `
                         <div class="history-item ${isActiveItem ? 'is-active' : ''}">
                             <div class="history-top">
@@ -2750,10 +2814,19 @@
         function completeActivation(code, days) {
             const now = Date.now();
             const expiry = now + days * 24 * 60 * 60 * 1000;
+            const list = readRawHistory();
+            list.unshift({
+                method: 'Подарочный код',
+                days: days,
+                bonusDays: 0,
+                activatedAt: now,
+                expiresAt: expiry
+            });
+            saveHistory(list);
+
             localStorage.setItem('dany_plus_code', code);
             localStorage.setItem('dany_plus_expiry', String(expiry));
             localStorage.setItem('dany_plus_used_' + code, '1');
-            addActivationHistory('Подарочный код', days, now, expiry);
 
             const expiryDate = new Date(expiry);
             const modal = document.getElementById('modal');
@@ -3455,6 +3528,7 @@
         setInterval(updateEventState, 1000);
 
         function init() {
+            initAndNormalizeHistory();
             initBgCanvas();
             initEventSnow();
             renderSocialLinks();
