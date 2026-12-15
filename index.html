@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Моё цифровое пространство - публикации, проекты и связь со мной в одном месте.">
     <title>Dany's сайт-хаб</title>
+    <link rel="icon" type="image/png" href="./logo.png">
     <link rel="stylesheet" href="./design.css">
     <style>
         * {
@@ -81,14 +82,39 @@
             font-weight: 600;
             text-decoration: none;
             white-space: nowrap;
-            padding: 11px 22px;
+            padding: 10px 20px;
             background: var(--lg-tint-btn);
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
             cursor: grab;
             color: var(--text-primary);
+        }
+
+        .logo-img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            flex-shrink: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1.32, 0.36, 1);
+        }
+
+        .logo.is-logo-away .logo-img {
+            opacity: 0;
+            transform: scale(0.4);
+            transition: opacity 0.14s ease, transform 0.14s ease;
+        }
+
+        .flying-logo-clone {
+            position: fixed;
+            z-index: 4000;
+            pointer-events: none;
+            object-fit: contain;
+            transform-origin: top left;
+            will-change: transform, opacity;
+            transition: transform 0.52s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.18s ease;
         }
 
         .logo-blue {
@@ -1003,9 +1029,15 @@
             border-color: rgba(255, 165, 30, 0.34);
         }
 
+        .odds-row.is-mythic {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.14), rgba(245, 158, 11, 0.14));
+            border-color: rgba(244, 114, 182, 0.38);
+        }
+
         .odds-days { font-weight: 700; color: var(--text-primary); }
         .odds-chance { font-size: 0.84rem; color: var(--text-secondary); text-align: right; }
         .odds-row.is-legendary .odds-chance { color: #ffd180; font-weight: 600; }
+        .odds-row.is-mythic .odds-chance { color: #f9a8d4; font-weight: 700; }
 
         .history-item {
             padding: 14px;
@@ -1070,6 +1102,103 @@
             color: var(--text-secondary);
             font-size: 0.94rem;
             line-height: 1.5;
+        }
+
+        /* Secret About Site Modal (Hero animation from top + duplicate logo) */
+        .modal-overlay.about-overlay.active {
+            animation: overlayIn 0.34s ease both;
+        }
+
+        .modal-overlay.about-overlay.active .modal {
+            animation: aboutModalIn 0.5s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+        }
+
+        .modal-overlay.about-overlay.closing:not(.active) {
+            display: flex;
+            pointer-events: none;
+            animation: overlayOut 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .modal-overlay.about-overlay.closing:not(.active) .modal {
+            animation: aboutModalOut 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes aboutModalIn {
+            from { opacity: 0; transform: translateY(-28px) scale(0.86); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes aboutModalOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(-20px) scale(0.88); }
+        }
+
+        .about-hero-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-top: 6px;
+        }
+
+        .about-logo-target {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            opacity: 0;
+            filter: drop-shadow(0 10px 24px rgba(59, 130, 246, 0.35));
+            transition: opacity 0.16s ease;
+        }
+
+        .about-logo-target.is-landed {
+            opacity: 1;
+        }
+
+        .about-site-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .about-card-block {
+            padding: 13px 15px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.89rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            margin-bottom: 12px;
+        }
+
+        .about-card-block b {
+            color: var(--text-primary);
+        }
+
+        .about-block-title {
+            font-weight: 700;
+            font-size: 0.94rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .about-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 6px;
+        }
+
+        .about-timeline-row {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .about-timeline-row b {
+            color: #93c5fd;
         }
 
         footer {
@@ -1252,6 +1381,10 @@
         .modal-odds,
         .modal-history {
             max-width: 450px;
+        }
+
+        .modal-about {
+            max-width: 490px;
         }
 
         .lg-modal-bg {
@@ -1615,7 +1748,7 @@
 
     <header>
         <a href="#home" class="logo lg-surface lg-plus-reactive" id="logoBtn" data-lg="logo" data-lg-radius="999">
-            <span>🌐</span>
+            <img src="./logo.png" alt="Logo" class="logo-img" id="headerLogoImg" draggable="false">
             <span class="logo-text">
                 <span class="logo-blue">Dany</span><span class="logo-white">.run.place</span><span class="logo-plus">+</span>
             </span>
@@ -1804,7 +1937,7 @@
                                 <div class="promo-left">
                                     <span class="promo-tag">Акция</span>
                                     <div class="promo-title">Подписка <span>Плюс</span></div>
-                                    <div class="promo-sub">Случайный подарок от 3 до 14 дней в колесе фортуны</div>
+                                    <div class="promo-sub">Случайный подарок от 3 до 27 дней в колесе фортуны</div>
 
                                     <div class="promo-end-countdown" id="promoEndCountdown">
                                         <span>⏳</span>
@@ -1910,6 +2043,45 @@
         </div>
     </div>
 
+    <div class="modal-overlay about-overlay" id="aboutModalOverlay" onclick="if(event.target===this) closeAboutModal()">
+        <div class="modal modal-about" id="aboutModal">
+            <div class="lg-modal-bg lg-surface" data-lg="card" data-lg-radius="26"></div>
+            <button class="modal-close lg-surface" id="aboutCloseBtn" data-lg="button" data-lg-radius="999" onclick="closeAboutModal()" aria-label="Закрыть"><span>✕</span></button>
+            <div class="modal-scroll" id="aboutModalScroll">
+                <div id="aboutModalContent">
+                    <div class="about-hero-box">
+                        <img src="./logo.png" alt="Logo" class="about-logo-target" id="aboutLogoTarget" draggable="false">
+                        <div class="about-site-name">
+                            <span class="logo-blue">Dany</span><span class="logo-white">.run.place</span><span class="logo-plus">+</span>
+                        </div>
+                    </div>
+
+                    <div class="about-card-block">
+                        <div class="about-block-title">О проекте</div>
+                        Сайт <b>dany.run.place</b>, основанный в 2026 году в мае, создан разработчиком <b>Dany</b>. Это личный сайт-хаб, где собраны публикации, обновления, события и способы связи в одном месте.
+                    </div>
+
+                    <div class="about-card-block">
+                        <div class="about-block-title">Про логотип и авторские права</div>
+                        Форма и общий настрой самого логотипа были вдохновлены образом <b>ChatGPT Skydive</b>, однако это не копия и не заимствование чужих материалов. Сам логотип выполнен самостоятельно по-своему, а тема оформления, весь дизайн сайта, интерфейс и код созданы отдельно и не имеют отношения к чужому бренду или продукту. Все права на оформление сайта и публикации принадлежат Dany.
+                    </div>
+
+                    <div class="about-card-block">
+                        <div class="about-block-title">Краткая история сайта</div>
+                        <div class="about-timeline">
+                            <div class="about-timeline-row"><b>Май 2026</b> - запуск первой версии сайта-хаба и начало публикаций.</div>
+                            <div class="about-timeline-row"><b>Июнь 2026</b> - выход из бета-версии после первых улучшений интерфейса.</div>
+                            <div class="about-timeline-row"><b>Осень 2026</b> - появление сезонных событий и подписки Плюс.</div>
+                            <div class="about-timeline-row"><b>Ноябрь - Декабрь 2026</b> - редизайн в стиле Liquid Glass, собственный логотип и зимнее событие.</div>
+                        </div>
+                    </div>
+
+                    <button class="ghost-btn" id="aboutDoneBtn" onclick="closeAboutModal()">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay odds-overlay" id="oddsModalOverlay" onclick="if(event.target===this) closeOddsModal()">
         <div class="modal modal-odds plus-theme" id="oddsModal">
             <div class="lg-modal-bg lg-surface" data-lg="card" data-lg-radius="26"></div>
@@ -1918,9 +2090,13 @@
                 <div id="oddsModalContent">
                     <h2 class="modal-title">🎯 Шансы выпадения</h2>
                     <div class="odds-list">
+                        <div class="odds-row is-mythic">
+                            <span class="odds-days">27 дней Плюс</span>
+                            <span class="odds-chance">Уникальный (1.27%)</span>
+                        </div>
                         <div class="odds-row is-legendary">
                             <span class="odds-days">14 дней Плюс</span>
-                            <span class="odds-chance">Самый меньший (4%)</span>
+                            <span class="odds-chance">Очень редкий (4%)</span>
                         </div>
                         <div class="odds-row">
                             <span class="odds-days">10 дней Плюс</span>
@@ -1936,7 +2112,7 @@
                         </div>
                         <div class="odds-row">
                             <span class="odds-days">3 дня Плюс</span>
-                            <span class="odds-chance">Обычный (42%)</span>
+                            <span class="odds-chance">Обычный (40.73%)</span>
                         </div>
                     </div>
                     <button class="ghost-btn" id="oddsDoneBtn" onclick="closeOddsModal()">Закрыть</button>
@@ -1961,7 +2137,7 @@
             history.scrollRestoration = 'manual';
         }
 
-        const IS_PUBLIC = false;
+        const IS_PUBLIC = true;
         const EVENT_DEBUG_DAYS = null;
         const EVENT_DEBUG_END_DAYS = null;
 
@@ -1972,7 +2148,8 @@
                 { date: '22-08-2026 20:30', title: 'Уважаемые посетители сайта!', excerpt: 'Я выпустил небольшое обновление сайта: Исправил несколько ошибок и Улучшил дизайн.' },
                 { date: '05-09-2026 14:49', title: 'Крупное обновление', excerpt: 'Я выпустил крупное обновление, новая вкладка - событие. Теперь каждую осень (Зиму тоже может быть но это не точно) будут проходить события с призами.' },
                 { date: '19-11-2026 22:55', title: 'Конец осеннего события', excerpt: 'Вот и закончилось осеннее событие, и кстатит интересный факт - никто не забрал не один приз, но в новом обновлении появилась подписка плюс.'},
-                { date: '28-11-2026 13:04', title: 'Редизайн сайта', excerpt: 'Я сделал редизайн сайта, а так-же исправил многие ошибки, этот дизайн было довольно трудно сделать но как видите получилось.' }
+                { date: '28-11-2026 13:04', title: 'Редизайн сайта', excerpt: 'Я сделал редизайн сайта, а так-же исправил многие ошибки, этот дизайн было довольно трудно сделать но как видите получилось.' },
+                { date: '7-12-2026 17:00', title: 'Рождественское событие', excerpt: 'Новое рождественское событие уже появилось, там таймер до нового года и скоро на новый год будет подарок!' }
             ],
             plusPublications: [
                 { date: '19-11-2026 23:00', title: 'Поздравляю!', excerpt: 'Спасибо за приобретение подписки Плюс! А здесь будут особенные публикации только для пользователей с подпиской Плюс.' },
@@ -1986,15 +2163,17 @@
 
         const GIFT_CODES = [
             { code: 'S2LKO7M$0QMIM81KD9', isWork: false, days: 30, is_add_days: false },
-            { code: 'BDGIFT2KD9DM4L2BTK', isWork: false, days: 36, is_add_days: false }
+            { code: 'BDGIFT2KD9DM4L2BTK', isWork: false, days: 36, is_add_days: false },
+            { code: 'WINNERXKL1J#LKWRTY', isWork: false, days: 18, is_add_days: false }
         ];
 
         const WHEEL_SEGMENTS = [
-            { days: 3, label: '3 дня', weight: 42, colorA: '#1e3a8a', colorB: '#1d4ed8' },
+            { days: 3, label: '3 дня', weight: 40.73, colorA: '#1e3a8a', colorB: '#1d4ed8' },
             { days: 5, label: '5 дней', weight: 28, colorA: '#0f766e', colorB: '#0284c7' },
             { days: 7, label: '7 дней', weight: 17, colorA: '#4338ca', colorB: '#6366f1' },
             { days: 10, label: '10 дней', weight: 9, colorA: '#9a3412', colorB: '#ea580c' },
-            { days: 14, label: '14 дней', weight: 4, colorA: '#b45309', colorB: '#f59e0b' }
+            { days: 14, label: '14 дней', weight: 4, colorA: '#b45309', colorB: '#f59e0b' },
+            { days: 27, label: '27 дней', weight: 1.27, colorA: '#831843', colorB: '#ec4899' }
         ];
 
         const TG_CHANNEL_URL = 'https://t.me/DanyNet/8';
@@ -2010,6 +2189,10 @@
         let modalCloseTimer = null;
         let oddsCloseTimer = null;
         let historyCloseTimer = null;
+        let aboutCloseTimer = null;
+        let aboutReturnTimer = null;
+        let aboutFlightTimer = null;
+        let activeFlyingClone = null;
         let lastPlusActive = null;
         let lastCanSeeEvent = null;
         let lastTimerSecond = -1;
@@ -2020,6 +2203,9 @@
         let isWheelSpinning = false;
         let isActivatingGift = false;
         let isEventInView = false;
+
+        let logoClickCount = 0;
+        let logoClickTimer = null;
 
         function bindModalPullables() {
             GlisseGlass.refresh(document.getElementById('modalOverlay'));
@@ -2094,7 +2280,7 @@
                         if (!isEventCode && localStorage.getItem(NY_CLAIMED_KEY) === '1' && matched) {
                             const spanDays = Math.round((expiry - activatedAt) / 86400000);
                             const diffBonus = spanDays - matched.days;
-                            if ([3, 5, 7, 10, 14].includes(diffBonus)) {
+                            if ([3, 5, 7, 10, 14, 27].includes(diffBonus)) {
                                 extensions.push({ source: 'Событие', days: diffBonus });
                             }
                         }
@@ -2163,7 +2349,7 @@
                     if (m.method === 'Подарочный код' && m.extensions.length === 0 && localStorage.getItem(NY_CLAIMED_KEY) === '1') {
                         const spanDays = Math.round((m.expiresAt - m.activatedAt) / 86400000);
                         const diffBonus = spanDays - m.days;
-                        if ([3, 5, 7, 10, 14].includes(diffBonus)) {
+                        if ([3, 5, 7, 10, 14, 27].includes(diffBonus)) {
                             m.extensions.push({ source: 'Событие', days: diffBonus });
                         }
                     }
@@ -2395,6 +2581,108 @@
             bindModalPullables();
         }
 
+        function openAboutSiteModal() {
+            const overlay = document.getElementById('aboutModalOverlay');
+            const logoBtn = document.getElementById('logoBtn');
+            const headerImg = document.getElementById('headerLogoImg');
+            const targetImg = document.getElementById('aboutLogoTarget');
+            const doneBtn = document.getElementById('aboutDoneBtn');
+
+            if (overlay.classList.contains('active')) return;
+
+            clearTimeout(aboutCloseTimer);
+            clearTimeout(aboutReturnTimer);
+            clearTimeout(aboutFlightTimer);
+            if (activeFlyingClone) {
+                activeFlyingClone.remove();
+                activeFlyingClone = null;
+            }
+
+            const startRect = headerImg.getBoundingClientRect();
+
+            overlay.classList.remove('closing', 'active');
+            targetImg.classList.remove('is-landed');
+            document.getElementById('aboutModalScroll').scrollTop = 0;
+
+            overlay.style.opacity = '0';
+            overlay.style.display = 'flex';
+            const endRect = targetImg.getBoundingClientRect();
+            overlay.style.display = '';
+            overlay.style.opacity = '';
+
+            overlay.classList.add('active');
+            logoBtn.classList.add('is-logo-away');
+
+            const clone = document.createElement('img');
+            clone.src = './logo.png';
+            clone.alt = '';
+            clone.className = 'flying-logo-clone';
+            clone.style.left = `${startRect.left}px`;
+            clone.style.top = `${startRect.top}px`;
+            clone.style.width = `${startRect.width}px`;
+            clone.style.height = `${startRect.height}px`;
+            document.body.appendChild(clone);
+            activeFlyingClone = clone;
+
+            const dx = endRect.left - startRect.left;
+            const dy = endRect.top - startRect.top;
+            const scale = endRect.width / Math.max(1, startRect.width);
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    if (activeFlyingClone !== clone) return;
+                    clone.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+                });
+            });
+
+            aboutFlightTimer = setTimeout(() => {
+                targetImg.classList.add('is-landed');
+                if (activeFlyingClone === clone) {
+                    clone.style.opacity = '0';
+                    setTimeout(() => {
+                        if (clone.parentNode) clone.remove();
+                        if (activeFlyingClone === clone) activeFlyingClone = null;
+                    }, 180);
+                }
+            }, 490);
+
+            aboutReturnTimer = setTimeout(() => {
+                logoBtn.classList.remove('is-logo-away');
+            }, 1000);
+
+            GlisseGlass.refresh(overlay);
+            doneBtn.classList.add('lg-surface');
+            doneBtn.dataset.lg = 'button';
+            doneBtn.dataset.lgRadius = '999';
+            GlisseGlass.attachPullable(doneBtn, {
+                holdDelay: 100,
+                maxAnchorShift: 5,
+                maxStretchX: 0.045,
+                maxStretchY: 0.14,
+                baseScale: 1.02
+            });
+            GlisseGlass.refresh(overlay);
+        }
+
+        function closeAboutModal() {
+            const overlay = document.getElementById('aboutModalOverlay');
+            const logoBtn = document.getElementById('logoBtn');
+            if (!overlay.classList.contains('active') || overlay.classList.contains('closing')) return;
+            clearTimeout(aboutCloseTimer);
+            clearTimeout(aboutFlightTimer);
+            clearTimeout(aboutReturnTimer);
+            if (activeFlyingClone) {
+                activeFlyingClone.remove();
+                activeFlyingClone = null;
+            }
+            logoBtn.classList.remove('is-logo-away');
+            overlay.classList.remove('active');
+            overlay.classList.add('closing');
+            aboutCloseTimer = setTimeout(() => {
+                overlay.classList.remove('closing');
+            }, 280);
+        }
+
         function drawWheel(angle) {
             const canvas = document.getElementById('wheelCanvas');
             if (!canvas) return;
@@ -2441,8 +2729,8 @@
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = '#ffffff';
-                ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
-                ctx.fillText(seg.label, radius - 18, 0);
+                ctx.font = '700 13.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+                ctx.fillText(seg.label, radius - 16, 0);
                 ctx.restore();
             }
 
@@ -3606,8 +3894,18 @@
             });
         });
 
-        document.querySelector('.logo').addEventListener('click', e => {
+        document.getElementById('logoBtn').addEventListener('click', e => {
             e.preventDefault();
+            logoClickCount += 1;
+            clearTimeout(logoClickTimer);
+            if (logoClickCount >= 3) {
+                logoClickCount = 0;
+                openAboutSiteModal();
+                return;
+            }
+            logoClickTimer = setTimeout(() => {
+                logoClickCount = 0;
+            }, 600);
             goToSection('about', true);
         });
 
@@ -3632,9 +3930,12 @@
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                const aboutOverlay = document.getElementById('aboutModalOverlay');
                 const historyOverlay = document.getElementById('historyModalOverlay');
                 const oddsOverlay = document.getElementById('oddsModalOverlay');
-                if (historyOverlay.classList.contains('active')) {
+                if (aboutOverlay.classList.contains('active')) {
+                    closeAboutModal();
+                } else if (historyOverlay.classList.contains('active')) {
                     closeHistoryModal();
                 } else if (oddsOverlay.classList.contains('active')) {
                     closeOddsModal();
@@ -3677,6 +3978,13 @@
             });
             GlisseGlass.attachPullable(document.getElementById('claimGiftBtn'), { holdDelay: 100 });
             GlisseGlass.attachPullable(document.getElementById('modalCloseBtn'), {
+                holdDelay: 95,
+                maxAnchorShift: 7,
+                maxStretchX: 0.22,
+                maxStretchY: 0.22,
+                pullRange: 60
+            });
+            GlisseGlass.attachPullable(document.getElementById('aboutCloseBtn'), {
                 holdDelay: 95,
                 maxAnchorShift: 7,
                 maxStretchX: 0.22,
