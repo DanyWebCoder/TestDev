@@ -2771,13 +2771,233 @@
                 }, 460);
             }
 
+function initRoleAnimator() {
+            const wrap = document.getElementById('roleWrap');
+            const textEl = document.getElementById('roleText');
+            const lineEl = document.getElementById('roleLine');
+            const caretEl = document.getElementById('roleCaret');
+            const dustCanvas = document.getElementById('roleDustCanvas');
+            if (!wrap || !textEl || !lineEl || !caretEl || !dustCanvas) return;
+
+            const dctx = dustCanvas.getContext('2d');
+            let roleIdx = 0;
+            let holdTimer = null;
+            let typeTimer = null;
+            let pauseTimer = null;
+            let dustRaf = 0;
+            let smoothRaf = 0;
+            let isRoleInView = true;
+
+            let curW = 0;
+            let targetW = 0;
+            let trackSpeed = 18;
+            let syncLineAndCaret = true;
+            let lastSmoothT = performance.now();
+
+            const roleObs = new IntersectionObserver((entries) => {
+                for (const entry of entries) {
+                    isRoleInView = entry.isIntersecting;
+                }
+            }, { threshold: 0 });
+            roleObs.observe(wrap);
+
+            function syncInitialWidth() {
+                const w = textEl.offsetWidth;
+                curW = w;
+                targetW = w;
+                wrap.style.width = `${w}px`;
+                lineEl.style.width = `${w}px`;
+                lineEl.classList.add('is-lit');
+                caretEl.style.left = `${w + 2}px`;
+            }
+
+            function startSmoothTrack(speed, withLineAndCaret) {
+                trackSpeed = speed;
+                syncLineAndCaret = withLineAndCaret;
+                if (smoothRaf) return;
+                lastSmoothT = performance.now();
+                function tickSmooth(now) {
+                    const dt = Math.min(0.05, Math.max(0.001, (now - lastSmoothT) / 1000));
+                    lastSmoothT = now;
+                    const k = 1 - Math.exp(-trackSpeed * dt);
+                    curW += (targetW - curW) * k;
+                    if (Math.abs(targetW - curW) < 0.25) {
+                        curW = targetW;
+                    }
+                    wrap.style.width = `${Math.max(4, curW).toFixed(2)}px`;
+                    if (syncLineAndCaret) {
+                        lineEl.style.width = `${Math.max(0, curW).toFixed(2)}px`;
+                        caretEl.style.left = `${Math.max(0, curW + 2).toFixed(2)}px`;
+                    }
+                    if (smoothRaf) {
+                        smoothRaf = requestAnimationFrame(tickSmooth);
+                    }
+                }
+                smoothRaf = requestAnimationFrame(tickSmooth);
+            }
+
+            function stopSmoothTrack() {
+                if (smoothRaf) {
+                    cancelAnimationFrame(smoothRaf);
+                    smoothRaf = 0;
+                }
+            }
+
+            function scheduleNextDissolve() {
+                clearTimeout(holdTimer);
+                holdTimer = setTimeout(() => {
+                    if (document.hidden || !isRoleInView) {
+                        scheduleNextDissolve();
+                        return;
+                    }
+                    runThanosDissolve();
+                }, ROLE_HOLD_MS);
+            }
+
+            function runThanosDissolve() {
+                const word = ROLES[roleIdx];
+                const cs = getComputedStyle(textEl);
+                const w = Math.max(10, Math.ceil(textEl.offsetWidth));
+                const h = Math.max(16, Math.ceil(textEl.offsetHeight));
+
+                const sampleC = document.createElement('canvas');
+                sampleC.width = w + 6;
+                sampleC.height = h + 14;
+                const sctx = sampleC.getContext('2d');
+                sctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                sctx.textBaseline = 'top';
+                sctx.fillStyle = '#60a5fa';
+                sctx.fillText(word, 0, 2);
+
+                const lineY = Math.min(sampleC.height - 4, h - 1);
+                sctx.fillStyle = '#3b82f6';
+                sctx.fillRect(0, lineY, w, 2.5);
+
+                const imgData = sctx.getImageData(0, 0, sampleC.width, sampleC.height).data;
+                const particles = [];
+                const colors = ['#3b82f6', '#60a5fa', '#93c5fd', '#dbeafe'];
+                const step = w > 180 ? 3 : 2;
+
+                for (let py = 0; py < sampleC.height; py += step) {
+                    for (let px = 0; px < sampleC.width; px += step) {
+                        const alpha = imgData[(py * sampleC.width + px) * 4 + 3];
+                        if (alpha > 55) {
+                            const fracX = px / Math.max(1, w);
+                            particles.push({
+                                x: 42 + px,
+                                y: 78 + py,
+                                vx: (Math.random() - 0.25) * 1.15,
+                                vy: -(0.75 + Math.random() * 1.65),
+                                delay: fracX * 0.42 + Math.random() * 0.14,
+                                life: 0.48 + Math.random() * 0.34,
+                                size: 1.15 + Math.random() * 1.45,
+                                color: colors[Math.floor(Math.random() * colors.length)]
+                            });
+                        }
+                    }
+                }
+
+                const padX = 42;
+                const padTop = 78;
+                const padBot = 24;
+                const cw = w + padX * 2;
+                const ch = h + padTop + padBot;
+                const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+
+                dustCanvas.style.width = `${cw}px`;
+                dustCanvas.style.height = `${ch}px`;
+                dustCanvas.width = Math.round(cw * dpr);
+                dustCanvas.height = Math.round(ch * dpr);
+                dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const startT = performance.now();
+                const totalDuration = 980;
+                const waveDuration = 460;
+
+                function tickDust(now) {
+                    const elapsedSec = (now - startT) / 1000;
+                    const wavePct = Math.min(118, (elapsedSec / (waveDuration / 1000)) * 114 - 4);
+                    const mask = `linear-gradient(to right, transparent ${(wavePct - 14).toFixed(1)}%, black ${(wavePct + 4).toFixed(1)}%)`;
+
+                    textEl.style.webkitMaskImage = mask;
+                    textEl.style.maskImage = mask;
+                    lineEl.style.webkitMaskImage = mask;
+                    lineEl.style.maskImage = mask;
+
+                    if (wavePct >= 114) {
+                        textEl.style.opacity = '0';
+                        lineEl.classList.remove('is-lit');
+                    }
+
+                    dctx.clearRect(0, 0, cw, ch);
+                    let anyAlive = false;
+
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+                        if (elapsedSec < p.delay) {
+                            anyAlive = true;
+                            continue;
+                        }
+                        const age = elapsedSec - p.delay;
+                        if (age > p.life) continue;
+                        anyAlive = true;
+
+                        const prog = age / p.life;
+                        const px = p.x + p.vx * (age * 52) + Math.sin(age * 8 + i) * 1.4;
+                        const py = p.y + p.vy * (age * 56) - age * age * 28;
+                        const a = Math.max(0, 1 - Math.pow(prog, 1.35));
+
+                        dctx.globalAlpha = a;
+                        dctx.fillStyle = p.color;
+                        dctx.fillRect(px, py, p.size, p.size);
+                    }
+                    dctx.globalAlpha = 1;
+
+                    if (now - startT < totalDuration && anyAlive) {
+                        dustRaf = requestAnimationFrame(tickDust);
+                    } else {
+                        dctx.clearRect(0, 0, cw, ch);
+                        textEl.textContent = '';
+                        textEl.style.webkitMaskImage = '';
+                        textEl.style.maskImage = '';
+                        textEl.style.opacity = '1';
+                        lineEl.style.webkitMaskImage = '';
+                        lineEl.style.maskImage = '';
+                        lineEl.style.width = '0px';
+
+                        curW = wrap.offsetWidth;
+                        targetW = 4;
+                        caretEl.style.left = '0px';
+                        caretEl.classList.add('is-visible', 'is-blinking');
+
+                        roleIdx = (roleIdx + 1) % ROLES.length;
+                        beginCaretAndType(ROLES[roleIdx]);
+                    }
+                }
+
+                dustRaf = requestAnimationFrame(tickDust);
+            }
+
+            function beginCaretAndType(nextWord) {
+                startSmoothTrack(9, false);
+                clearTimeout(pauseTimer);
+                pauseTimer = setTimeout(() => {
+                    stopSmoothTrack();
+                    curW = 4;
+                    targetW = 4;
+                    wrap.style.width = '4px';
+                    caretEl.classList.remove('is-blinking');
+                    typeWord(nextWord);
+                }, 520);
+            }
+
             function typeWord(word) {
                 textEl.textContent = '';
                 textEl.style.opacity = '1';
                 curW = 0;
                 targetW = 0;
                 lineEl.classList.add('is-lit');
-                startSmoothTrack();
+                startSmoothTrack(18, true);
 
                 let idx = 0;
                 const charDelay = 56;
@@ -2814,8 +3034,7 @@
                 syncInitialWidth();
                 scheduleNextDissolve();
             });
-        }
-
+}
         function getEffectiveLogoId() {
             if (!getPlusStatus()) return 'default';
             const saved = localStorage.getItem(LOGO_PREF_KEY);
