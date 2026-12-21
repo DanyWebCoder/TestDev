@@ -3,12 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Моё цифровое пространство - публикации, проекты и связь со мной в одном месте.">
+    <meta name="description" content="Dany.run.place — цифровое пространство разработчика Dany. Современные сайты, проекты, публикации, сезонные события и связь со мной в одном месте.">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://dany.run.place/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:site_name" content="Dany.run.place">
+    <meta property="og:title" content="Dany's сайт-хаб">
+    <meta property="og:description" content="Dany.run.place — цифровое пространство разработчика Dany. Современные сайты, проекты, публикации, сезонные события и связь со мной в одном месте.">
+    <meta property="og:url" content="https://dany.run.place/">
+    <meta property="og:image" content="https://dany.run.place/logo.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Dany's сайт-хаб">
+    <meta name="twitter:description" content="Dany.run.place — цифровое пространство разработчика Dany. Современные сайты, проекты, публикации, сезонные события и связь со мной в одном месте.">
+    <meta name="twitter:image" content="https://dany.run.place/logo.png">
     <title>Dany's сайт-хаб</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="./logo.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="./logo.png">
-    <link rel="apple-touch-icon" href="./logo.png">
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="shortcut icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" href="/logo.png">
     <link rel="stylesheet" href="./design.css">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Dany.run.place",
+        "url": "https://dany.run.place/",
+        "description": "Dany.run.place — цифровое пространство разработчика Dany. Современные сайты, проекты, публикации, сезонные события и связь со мной в одном месте."
+    }
+    </script>
     <style>
         * {
             margin: 0;
@@ -27,12 +49,18 @@
             --plus-glow: rgba(255, 140, 0, 0.35);
         }
 
+        html {
+            overflow-x: hidden;
+            overflow-x: clip;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Segoe UI', Roboto, sans-serif;
             background: var(--dark-bg);
             color: var(--text-primary);
             min-height: 100vh;
             overflow-x: hidden;
+            overflow-x: clip;
             position: relative;
         }
 
@@ -245,6 +273,7 @@
         main {
             position: relative;
             z-index: 1;
+            width: 100%;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -252,6 +281,12 @@
             align-items: center;
             padding: 150px 20px 60px;
             text-align: center;
+            overflow-x: clip;
+        }
+
+        #about {
+            width: 100%;
+            max-width: 900px;
         }
 
         h1 {
@@ -268,29 +303,37 @@
             color: var(--text-secondary);
             margin-bottom: 18px;
             display: inline-flex;
-            align-items: baseline;
+            align-items: center;
             justify-content: center;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+            white-space: nowrap;
             gap: 0.28em;
+            line-height: 1.4;
+            min-height: 1.4em;
         }
 
         .subtitle-prefix {
             white-space: nowrap;
+            line-height: 1.4em;
         }
 
         .role-wrap {
             position: relative;
-            display: inline-block;
-            vertical-align: baseline;
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
             text-align: left;
             height: 1.4em;
+            line-height: 1.4em;
             min-width: 4px;
+            flex-shrink: 0;
             overflow: visible;
         }
 
         .role-text {
             display: inline-block;
             white-space: nowrap;
+            line-height: 1.4em;
             color: #60a5fa;
             font-weight: 600;
             text-shadow: 0 0 14px rgba(59, 130, 246, 0.45);
@@ -339,7 +382,8 @@
 
         .role-caret {
             position: absolute;
-            top: 0.14em;
+            top: 50%;
+            transform: translateY(-50%);
             left: 0;
             width: 2px;
             height: 1.06em;
@@ -368,6 +412,8 @@
             position: absolute;
             left: -42px;
             top: -78px;
+            width: 0;
+            height: 0;
             pointer-events: none;
             z-index: 5;
         }
@@ -1734,6 +1780,26 @@
         }
 
         .sub-warning-icon { flex-shrink: 0; font-size: 1.05rem; }
+
+        .sub-support {
+            padding: 12px 13px;
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.24);
+            border-radius: 14px;
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.82rem;
+            line-height: 1.48;
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .sub-support-icon { flex-shrink: 0; font-size: 1.05rem; }
+        .sub-support-body { flex-grow: 1; }
+        .sub-support-body b { color: var(--text-primary); }
+        .sub-support .sub-step-btn { margin-top: 9px; }
+
         .sub-benefits { margin-top: 12px; }
         .sub-benefits-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 8px; }
 
@@ -1898,6 +1964,10 @@
                 bottom: 4px;
             }
 
+            .subtitle {
+                font-size: clamp(0.92rem, 4.4vw, 1.12rem);
+            }
+
             section { scroll-margin-top: 60px; }
 
             #event {
@@ -2015,16 +2085,16 @@
         <div id="about" class="reveal is-revealed">
             <h1>Добро пожаловать в<br>мое цифровое пространство</h1>
             <p class="subtitle">
-                <span class="subtitle-prefix">Я Dany -</span>
-                <span class="role-wrap" id="roleWrap">
+                <span class="subtitle-prefix" data-nosnippet>Я Dany -</span>
+                <span class="role-wrap" id="roleWrap" data-nosnippet>
                     <span class="role-text" id="roleText">Дизайнер</span>
                     <span class="role-line is-lit" id="roleLine"></span>
                     <span class="role-caret" id="roleCaret"></span>
-                    <canvas class="role-dust-canvas" id="roleDustCanvas" aria-hidden="true"></canvas>
+                    <canvas class="role-dust-canvas" id="roleDustCanvas" width="0" height="0" aria-hidden="true"></canvas>
                 </span>
             </p>
             <p class="description">
-                Создаю сайты и приложения, которые выглядят современно, которые работают быстро и решают реальные задачи. Прорабатываю интерфейс, логику и детали, а нейросети использую как инструмент, чтобы быстрее превращать идеи в полноценные цифровые продукты.
+                Делаю современные сайты, которые круто выглядят, не тормозят и не похожи на шаблонный дизайн от нейросетей. Мне важны детали и логика, а такие инструменты просто помогают не тратить кучу времени на одно и то же и быстрее доводить все до результата.
             </p>
         </div>
 
@@ -2288,7 +2358,7 @@
         </div>
     </footer>
 
-    <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-overlay" id="modalOverlay" data-nosnippet onclick="if(event.target===this) closeModal()">
         <div class="modal" id="modal">
             <div class="lg-modal-bg lg-surface" data-lg="card" data-lg-radius="26"></div>
             <button class="modal-close lg-surface" id="modalCloseBtn" data-lg="button" data-lg-radius="999" onclick="closeModal()" aria-label="Закрыть"><span>✕</span></button>
@@ -2298,7 +2368,7 @@
         </div>
     </div>
 
-    <div class="modal-overlay about-overlay" id="aboutModalOverlay">
+    <div class="modal-overlay about-overlay" id="aboutModalOverlay" data-nosnippet>
         <div class="modal modal-about" id="aboutModal">
             <div class="lg-modal-bg lg-surface" data-lg="card" data-lg-radius="26"></div>
             <button class="modal-close lg-surface" id="aboutCloseBtn" data-lg="button" data-lg-radius="999" onclick="closeAboutModal()" aria-label="Закрыть"><span>✕</span></button>
@@ -2360,7 +2430,7 @@
         </div>
     </div>
 
-    <div class="modal-overlay odds-overlay" id="oddsModalOverlay" onclick="if(event.target===this) closeOddsModal()">
+    <div class="modal-overlay odds-overlay" id="oddsModalOverlay" data-nosnippet onclick="if(event.target===this) closeOddsModal()">
         <div class="modal modal-odds plus-theme" id="oddsModal">
             <div class="lg-modal-bg lg-surface" data-lg="card" data-lg-radius="26"></div>
             <button class="modal-close lg-surface" id="oddsCloseBtn" data-lg="button" data-lg-radius="999" onclick="closeOddsModal()" aria-label="Закрыть"><span>✕</span></button>
@@ -2399,7 +2469,7 @@
         </div>
     </div>
 
-    <div class="modal-overlay history-overlay" id="historyModalOverlay" onclick="if(event.target===this) closeHistoryModal()">
+    <div class="modal-overlay history-overlay" id="historyModalOverlay" data-nosnippet onclick="if(event.target===this) closeHistoryModal()">
         <div class="modal modal-history plus-theme" id="historyModal">
             <div class="lg-modal-bg lg-surface" data-lg="card" data-lg-radius="26"></div>
             <button class="modal-close lg-surface" id="historyCloseBtn" data-lg="button" data-lg-radius="999" onclick="closeHistoryModal()" aria-label="Закрыть"><span>✕</span></button>
@@ -2440,7 +2510,8 @@
                 { date: '15-12-2026 15:02', title: 'Новая функция для обладателей подписки плюс', excerpt: 'Добавлена возможность кастомизировать логотип на эмодзи, пока только 5 на выбор. Чтобы изменить логотип нажмите 3 раза по логотипу dany.run.place и выберите логотип.' }
             ],
             socialLinks: [
-                { icon: '✈️', name: 'Telegram Channel', url: 'https://t.me/DanyNet' }
+                { icon: '✈️', name: 'Telegram Channel', url: 'https://t.me/DanyNet' },
+                { icon: '💭', name: 'ЛС', url: 'https://t.me/DanyNet?direct' }
             ]
         };
 
@@ -2509,57 +2580,8 @@
         }
 
         function syncFavicon() {
-            const src = getLogoSrc();
-            document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((lnk) => {
-                lnk.setAttribute('href', src);
-            });
             const pickerImg = document.getElementById('pickerDefaultImg');
-            if (pickerImg) pickerImg.src = src;
-
-            const img = new Image();
-            img.onload = () => {
-                try {
-                    const w = img.naturalWidth || img.width;
-                    const h = img.naturalHeight || img.height;
-                    if (!w || !h) return;
-                    const scan = document.createElement('canvas');
-                    scan.width = w;
-                    scan.height = h;
-                    const sctx = scan.getContext('2d');
-                    sctx.drawImage(img, 0, 0);
-                    const data = sctx.getImageData(0, 0, w, h).data;
-                    let minX = w, minY = h, maxX = -1, maxY = -1;
-                    for (let y = 0; y < h; y++) {
-                        for (let x = 0; x < w; x++) {
-                            if (data[(y * w + x) * 4 + 3] > 16) {
-                                if (x < minX) minX = x;
-                                if (y < minY) minY = y;
-                                if (x > maxX) maxX = x;
-                                if (y > maxY) maxY = y;
-                            }
-                        }
-                    }
-                    if (maxX <= minX || maxY <= minY) return;
-                    const cw = maxX - minX + 1;
-                    const ch = maxY - minY + 1;
-                    const size = 64;
-                    const out = document.createElement('canvas');
-                    out.width = size;
-                    out.height = size;
-                    const octx = out.getContext('2d');
-                    const scale = Math.min(size / cw, size / ch);
-                    const dw = cw * scale;
-                    const dh = ch * scale;
-                    octx.imageSmoothingEnabled = true;
-                    octx.imageSmoothingQuality = 'high';
-                    octx.drawImage(scan, minX, minY, cw, ch, (size - dw) / 2, (size - dh) / 2, dw, dh);
-                    const croppedUrl = out.toDataURL('image/png');
-                    document.querySelectorAll('link[rel="icon"]').forEach((lnk) => {
-                        lnk.setAttribute('href', croppedUrl);
-                    });
-                } catch (_) {}
-            };
-            img.src = src;
+            if (pickerImg) pickerImg.src = getLogoSrc();
         }
 
         function initRoleAnimator() {
@@ -2656,9 +2678,9 @@
                 sampleC.height = h + 14;
                 const sctx = sampleC.getContext('2d');
                 sctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-                sctx.textBaseline = 'top';
+                sctx.textBaseline = 'middle';
                 sctx.fillStyle = '#60a5fa';
-                sctx.fillText(word, 0, 2);
+                sctx.fillText(word, 0, h / 2);
 
                 const lineY = Math.min(sampleC.height - 4, h - 1);
                 sctx.fillStyle = '#3b82f6';
@@ -2748,6 +2770,10 @@
                         dustRaf = requestAnimationFrame(tickDust);
                     } else {
                         dctx.clearRect(0, 0, cw, ch);
+                        dustCanvas.style.width = '0px';
+                        dustCanvas.style.height = '0px';
+                        dustCanvas.width = 0;
+                        dustCanvas.height = 0;
                         textEl.textContent = '';
                         textEl.style.webkitMaskImage = '';
                         textEl.style.maskImage = '';
@@ -4172,6 +4198,15 @@
             modal.classList.add('plus-theme');
 
             const status = getPlusStatus();
+            const supportHtml = `
+                <div class="sub-support">
+                    <span class="sub-support-icon">💭</span>
+                    <div class="sub-support-body">
+                        Если вы действительно <b>случайно</b> потеряли подписку или кэш сбросился не по вашей вине, вы можете сообщить об этом в поддержку, предоставив видео с текущей датой и сайтом <b>dany.run.place</b> с демонстрацией того, что подписки нет.
+                        <br><a href="${TG_DM_URL}" target="_blank" rel="noopener noreferrer" class="sub-step-btn">Написать в поддержку →</a>
+                    </div>
+                </div>
+            `;
 
             if (status) {
                 const expiryDate = new Date(status.expiry);
@@ -4202,6 +4237,7 @@
                         <span class="sub-warning-icon">⚠️</span>
                         <span>Звёзды не возвращаются, если вы специально сбросили кэш браузера или вам просто не понравилось.</span>
                     </div>
+                    ${supportHtml}
                     <button class="gold-btn" onclick="goToPublicationsFromModal()" style="margin-top: 14px;">Перейти к публикациям</button>
                     <button class="ghost-btn" onclick="openHistoryModal()">История активаций</button>
                     <button class="ghost-btn" onclick="closeModal()">Закрыть</button>
@@ -4229,20 +4265,20 @@
                             <div class="sub-step-num">1</div>
                             <div class="sub-step-text">
                                 <b>Отправьте ровно 20 звёзд</b> на это сообщение в Telegram-канале.
-                                <br><a href="${TG_CHANNEL_URL}" target="_blank" class="sub-step-btn">Перейти в канал →</a>
+                                <br><a href="${TG_CHANNEL_URL}" target="_blank" rel="noopener noreferrer" class="sub-step-btn">Перейти в канал →</a>
                             </div>
                         </div>
                         <div class="sub-step">
                             <div class="sub-step-num">2</div>
                             <div class="sub-step-text">
                                 <b>Как только вы отправили</b> - напишите мне в ЛС.
-                                <br><a href="${TG_DM_URL}" target="_blank" class="sub-step-btn">Написать в ЛС →</a>
+                                <br><a href="${TG_DM_URL}" target="_blank" rel="noopener noreferrer" class="sub-step-btn">Написать в ЛС →</a>
                             </div>
                         </div>
                         <div class="sub-step">
                             <div class="sub-step-num">3</div>
                             <div class="sub-step-text">
-                                <b>Вам выдадут подарочную ссылку</b>. Активируйте её на сайте и обязательно отправьте скриншот того, что подписка активирована - это защита от жуликов, которые могут публиковать ссылки где угодно.
+                                <b>Вам выдадут подарочную ссылку</b>. Активируйте её на сайте. Желательно записать видео или сделать скриншот активации подписки с текущей датой - это может пригодиться в будущем.
                             </div>
                         </div>
                     </div>
@@ -4250,6 +4286,7 @@
                         <span class="sub-warning-icon">⚠️</span>
                         <span>Звёзды не возвращаются, если вы специально сбросили кэш браузера или вам просто не понравилось.</span>
                     </div>
+                    ${supportHtml}
                     <button class="ghost-btn" onclick="openHistoryModal()">История активаций</button>
                     <button class="ghost-btn" onclick="closeModal()">Закрыть</button>
                 `;
